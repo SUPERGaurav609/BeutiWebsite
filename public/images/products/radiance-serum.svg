@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220">
+  <defs>
+    <linearGradient id="glass" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3e0309"/>
+      <stop offset="35%" stop-color="#8b111e"/>
+      <stop offset="70%" stop-color="#610710"/>
+      <stop offset="100%" stop-color="#360207"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#b9832d"/>
+      <stop offset="50%" stop-color="#f7d894"/>
+      <stop offset="100%" stop-color="#c38b33"/>
+    </linearGradient>
+  </defs>
+  <rect width="220" height="220" fill="#ffffff"/>
+  <ellipse cx="110" cy="196" rx="44" ry="7" fill="#e5d5c6" opacity="0.7"/>
+  <!-- Dropper Bulb -->
+  <path d="M98 34 C98 20, 122 20, 122 34 L124 62 H96 Z" fill="#fdf6ef" stroke="#d6c5b6" stroke-width="1.2"/>
+  <!-- Gold Collar -->
+  <rect x="92" y="60" width="36" height="16" rx="3" fill="url(#gold)"/>
+  <!-- Bottle Neck -->
+  <rect x="96" y="76" width="28" height="10" fill="url(#glass)"/>
+  <!-- Bottle Body -->
+  <rect x="76" y="84" width="68" height="108" rx="14" fill="url(#glass)"/>
+  <!-- Gold Label Frame -->
+  <rect x="88" y="106" width="44" height="58" rx="6" fill="none" stroke="#f3c66c" stroke-width="1.4" opacity="0.9"/>
+  <circle cx="110" cy="126" r="9" fill="none" stroke="#f3c66c" stroke-width="1.4"/>
+  <line x1="96" y1="146" x2="124" y2="146" stroke="#f3c66c" stroke-width="1.5"/>
+  <line x1="100" y1="153" x2="120" y2="153" stroke="#f3c66c" stroke-width="1" opacity="0.8"/>
+</svg>

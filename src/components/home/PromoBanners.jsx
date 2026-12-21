@@ -1,0 +1,89 @@
+'use client'
+
+import { useState } from 'react'
+import { ArrowRight, Check } from 'lucide-react'
+import Link from 'next/link'
+
+export default function PromoBanners() {
+  const [copied, setCopied] = useState(false)
+
+  const handleCopyCode = () => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText('BELLE10').catch(() => {})
+    }
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
+
+  return (
+    <section className="w-full bg-[#fdf6ef] pt-1 pb-12">
+      <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+          {/* Left Promo Banner: 10% OFF */}
+          <div
+            className="relative flex min-h-[128px] items-center overflow-hidden rounded-2xl bg-cover bg-center px-5 py-4 shadow-[0_8px_24px_rgba(70,10,16,0.14)] sm:min-h-[140px] sm:px-7"
+            style={{ backgroundImage: "url('/images/banners/promo-offer.jpg')" }}
+          >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-[#4a040b]/50 to-[#3d0308]/85"
+            />
+
+            <div className="relative z-10 flex w-full items-center justify-between gap-3 pl-[38%] sm:pl-[40%]">
+              <div className="min-w-0">
+                <h3 className="font-serif text-[22px] font-medium leading-tight tracking-tight text-[#f7d894] sm:text-[28px]">
+                  Get 10% OFF
+                </h3>
+                <p className="mt-0.5 font-serif text-xs font-normal tracking-wide text-[#f5e3c3] sm:text-[14px]">
+                  on Your First Order
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleCopyCode}
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#f7d894] to-[#ecc16b] px-3.5 py-2 text-[11.5px] font-semibold text-[#3f090e] shadow-sm transition hover:brightness-105 active:scale-[0.98] sm:px-4 sm:py-2.5 sm:text-xs"
+              >
+                {copied ? (
+                  <>
+                    <Check className="h-3.5 w-3.5" />
+                    <span>Copied!</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Use Code: BELLE10</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Right Promo Banner: Luxury Beauty at Your Fingertips */}
+          <div
+            className="relative flex min-h-[128px] items-center overflow-hidden rounded-2xl border border-[#eadfd5] bg-cover bg-center px-5 py-4 shadow-[0_8px_24px_rgba(70,10,16,0.08)] sm:min-h-[140px] sm:px-7"
+            style={{ backgroundImage: "url('/images/banners/promo-luxury.jpg')" }}
+          >
+            <div className="relative z-10 flex w-full items-center justify-between gap-3 pl-[33%] sm:pl-[35%]">
+              <div className="min-w-0">
+                <h3 className="font-serif text-[18px] font-medium leading-[1.2] tracking-tight text-[#3a070c] sm:text-[22px]">
+                  Luxury Beauty
+                  <br />
+                  at Your Fingertips
+                </h3>
+              </div>
+
+              <Link
+                href="/shop"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#e3b966]/80 bg-[#4a050c]/95 px-4 py-2 text-[11.5px] font-medium text-white shadow-sm transition hover:bg-[#6e0914] sm:px-5 sm:text-xs"
+              >
+                <span>Shop Now</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}

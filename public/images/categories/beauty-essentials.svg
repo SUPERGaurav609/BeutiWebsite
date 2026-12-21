@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250">
+  <defs>
+    <linearGradient id="silkTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f7e1cb"/>
+      <stop offset="50%" stop-color="#ecd0b5"/>
+      <stop offset="100%" stop-color="#dfc0a3"/>
+    </linearGradient>
+    <linearGradient id="silkBottom" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7c0a16"/>
+      <stop offset="50%" stop-color="#56040d"/>
+      <stop offset="100%" stop-color="#3a0208"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#b9832d"/>
+      <stop offset="50%" stop-color="#f7d894"/>
+      <stop offset="100%" stop-color="#c38b33"/>
+    </linearGradient>
+    <linearGradient id="crimsonHandle" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4e040c"/>
+      <stop offset="50%" stop-color="#8b111e"/>
+      <stop offset="100%" stop-color="#420309"/>
+    </linearGradient>
+    <linearGradient id="bristle" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#5c2d27"/>
+      <stop offset="100%" stop-color="#2a110e"/>
+    </linearGradient>
+  </defs>
+  <!-- Champagne Silk Background -->
+  <rect width="400" height="250" fill="url(#silkTop)"/>
+  <path d="M0 18 Q120 75 240 20 T400 45 L400 0 L0 0 Z" fill="#fff3e6" opacity="0.45"/>
+  <!-- Brush Holder -->
+  <rect x="200" y="138" width="96" height="58" rx="10" fill="url(#gold)" opacity="0.9"/>
+  <!-- Makeup Brushes -->
+  <g transform="translate(185, 58) rotate(-18)">
+    <ellipse cx="14" cy="18" rx="12" ry="18" fill="url(#bristle)"/>
+    <rect x="9" y="34" width="10" height="20" rx="1" fill="url(#gold)"/>
+    <rect x="10" y="54" width="8" height="86" rx="4" fill="url(#crimsonHandle)"/>
+  </g>
+  <g transform="translate(216, 48) rotate(-8)">
+    <ellipse cx="12" cy="15" rx="10" ry="15" fill="url(#bristle)"/>
+    <rect x="8" y="28" width="8" height="18" rx="1" fill="url(#gold)"/>
+    <rect x="9" y="46" width="6" height="90" rx="3" fill="url(#crimsonHandle)"/>
+  </g>
+  <g transform="translate(242, 32)">
+    <ellipse cx="16" cy="22" rx="16" ry="22" fill="url(#bristle)"/>
+    <rect x="10" y="42" width="12" height="24" rx="1" fill="url(#gold)"/>
+    <rect x="11" y="66" width="10" height="96" rx="5" fill="url(#crimsonHandle)"/>
+  </g>
+  <g transform="translate(284, 40) rotate(12)">
+    <ellipse cx="13" cy="18" rx="12" ry="18" fill="url(#bristle)"/>
+    <rect x="8" y="34" width="10" height="20" rx="1" fill="url(#gold)"/>
+    <rect x="9" y="54" width="8" height="88" rx="4" fill="url(#crimsonHandle)"/>
+  </g>
+  <!-- Crimson Silk Draped Bottom -->
+  <path d="M0 172 Q130 198 250 174 T400 182 L400 250 L0 250 Z" fill="url(#silkBottom)"/>
+  <path d="M0 192 Q150 218 290 190 T400 198 L400 250 L0 250 Z" fill="#3a0208" opacity="0.55"/>
+</svg>

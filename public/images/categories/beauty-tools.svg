@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#fdf4eb"/>
+      <stop offset="100%" stop-color="#f3dcc8"/>
+    </radialGradient>
+    <linearGradient id="crimson" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4e040c"/>
+      <stop offset="50%" stop-color="#8b111e"/>
+      <stop offset="100%" stop-color="#4a040a"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#b9832d"/>
+      <stop offset="50%" stop-color="#f6d58e"/>
+      <stop offset="100%" stop-color="#c38b33"/>
+    </linearGradient>
+    <linearGradient id="bristle" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#5d2e28"/>
+      <stop offset="100%" stop-color="#2a110e"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" fill="url(#bg)"/>
+  <ellipse cx="100" cy="166" rx="54" ry="8" fill="#d8b59a" opacity="0.35"/>
+  <!-- Brush 1 (Left) -->
+  <g transform="translate(56, 40) rotate(-10)">
+    <ellipse cx="10" cy="16" rx="9" ry="16" fill="url(#bristle)"/>
+    <rect x="6" y="30" width="8" height="18" rx="1" fill="url(#gold)"/>
+    <rect x="7" y="48" width="6" height="72" rx="3" fill="url(#crimson)"/>
+  </g>
+  <!-- Brush 2 (Center-Left Tall) -->
+  <g transform="translate(88, 26)">
+    <ellipse cx="12" cy="18" rx="13" ry="18" fill="url(#bristle)"/>
+    <rect x="7" y="34" width="10" height="22" rx="1" fill="url(#gold)"/>
+    <rect x="8" y="56" width="8" height="82" rx="4" fill="url(#crimson)"/>
+  </g>
+  <!-- Brush 3 (Right) -->
+  <g transform="translate(124, 42) rotate(10)">
+    <ellipse cx="10" cy="15" rx="8" ry="15" fill="url(#bristle)"/>
+    <rect x="6" y="28" width="8" height="18" rx="1" fill="url(#gold)"/>
+    <rect x="7" y="46" width="6" height="70" rx="3" fill="url(#crimson)"/>
+  </g>
+</svg>

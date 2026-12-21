@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#fdf4eb"/>
+      <stop offset="100%" stop-color="#f3dcc8"/>
+    </radialGradient>
+    <linearGradient id="crimson" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4e040c"/>
+      <stop offset="45%" stop-color="#8b111e"/>
+      <stop offset="100%" stop-color="#440309"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#b9832d"/>
+      <stop offset="50%" stop-color="#f7d894"/>
+      <stop offset="100%" stop-color="#c38b33"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" fill="url(#bg)"/>
+  <ellipse cx="100" cy="164" rx="60" ry="9" fill="#d8b59a" opacity="0.4"/>
+  <!-- Tall Pump Bottle -->
+  <rect x="64" y="64" width="38" height="92" rx="8" fill="url(#crimson)"/>
+  <rect x="76" y="50" width="14" height="16" rx="2" fill="url(#gold)"/>
+  <path d="M72 44 H96 L92 50 H76 Z" fill="url(#gold)"/>
+  <rect x="72" y="92" width="22" height="26" rx="3" fill="none" stroke="#f3c66c" stroke-width="1.2" opacity="0.8"/>
+  <!-- Serum Dropper Bottle -->
+  <rect x="110" y="96" width="28" height="60" rx="6" fill="url(#crimson)"/>
+  <rect x="118" y="84" width="12" height="14" rx="2" fill="url(#gold)"/>
+  <path d="M120 72 C120 66, 128 66, 128 72 L129 84 H119 Z" fill="#f7d894"/>
+  <!-- Small Cream Jar -->
+  <rect x="44" y="128" width="44" height="30" rx="6" fill="url(#crimson)"/>
+  <rect x="44" y="122" width="44" height="10" rx="3" fill="url(#gold)"/>
+</svg>

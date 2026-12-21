@@ -80,7 +80,7 @@ export default function TestimonialsCtaSection() {
         </div>
 
         {/* Bottom Crimson Ribbon CTA */}
-        <div className="mt-10 flex flex-col items-center justify-between gap-5 pt-4 text-center sm:mt-12 md:flex-row md:text-left lg:pl-[18%] lg:pr-[16%]">
+        <div className="mt-8 flex flex-col items-center justify-between gap-4 rounded-2xl bg-[#5a0710]/92 px-5 py-6 text-center shadow-[0_12px_30px_rgba(70,4,11,0.22)] sm:mt-12 md:flex-row md:rounded-none md:bg-transparent md:px-0 md:py-0 md:pt-4 md:text-left md:shadow-none lg:pl-[18%] lg:pr-[16%]">
           <div>
             <h3
               className="text-[38px] leading-none text-[#f6d5a3] drop-shadow-[0_2px_10px_rgba(0,0,0,0.4)] sm:text-[46px]"

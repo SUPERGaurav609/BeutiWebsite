@@ -11,8 +11,8 @@ export default function OurStorySection() {
         className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right"
       />
 
-      <div className="relative mx-auto flex min-h-[340px] max-w-[1400px] items-center px-4 py-12 sm:min-h-[390px] sm:px-6 lg:min-h-[430px] lg:px-10">
-        <div className="w-full max-w-[470px] lg:ml-[2%]">
+      <div className="relative mx-auto flex min-h-[320px] max-w-[1400px] items-center px-4 py-8 sm:min-h-[390px] sm:px-6 sm:py-12 lg:min-h-[430px] lg:px-10">
+        <div className="w-full max-w-[470px] rounded-2xl border border-[#ebd4be]/80 bg-[#fff7ee]/90 p-5 shadow-[0_12px_32px_rgba(94,7,16,0.14)] backdrop-blur-sm sm:p-6 lg:ml-[2%] lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none">
           {/* Calligraphic Heading + Gold Diamond Line */}
           <div className="flex items-center gap-3">
             <h2

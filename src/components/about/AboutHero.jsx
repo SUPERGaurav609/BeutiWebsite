@@ -10,8 +10,8 @@ export default function AboutHero() {
         className="pointer-events-none absolute inset-0 h-full w-full object-cover object-left"
       />
 
-      <div className="relative mx-auto flex min-h-[360px] max-w-[1400px] items-center justify-end px-4 py-10 sm:min-h-[430px] sm:px-6 lg:min-h-[480px] lg:px-10">
-        <div className="w-full max-w-[430px] text-center lg:w-[39%] lg:max-w-[450px] lg:pr-2">
+      <div className="relative mx-auto flex min-h-[360px] max-w-[1400px] items-center justify-end px-4 py-8 sm:min-h-[430px] sm:px-6 sm:py-10 lg:min-h-[480px] lg:px-10">
+        <div className="w-full max-w-[430px] rounded-2xl border border-[#ebd4be]/80 bg-[#fff7ee]/88 p-5 text-center shadow-[0_12px_32px_rgba(94,7,16,0.12)] backdrop-blur-sm sm:p-6 lg:w-[39%] lg:max-w-[450px] lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:pr-2 lg:shadow-none lg:backdrop-blur-none">
           {/* Top Pill Badge */}
           <span className="inline-block rounded-full bg-[#680912] px-6 py-1.5 text-[13.5px] font-semibold tracking-wide text-white shadow-sm">
             About Us

@@ -113,25 +113,25 @@ export default function ShopTrustBar() {
   return (
     <section className="relative z-10 -mt-6 w-full pb-8 sm:-mt-8 sm:pb-10">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
-        <div className="rounded-[20px] border border-[#f2d6be] bg-[#fbe8d6] px-4 py-4 shadow-[0_12px_32px_rgba(94,7,16,0.08)] sm:px-6 sm:py-5">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0">
+        <div className="rounded-[20px] border border-[#f2d6be] bg-[#fbe8d6] p-3 shadow-[0_12px_32px_rgba(94,7,16,0.08)] sm:px-6 sm:py-5">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4 lg:gap-0">
             {TRUST_ITEMS.map((item, idx) => {
               const Icon = item.icon
               return (
                 <div
                   key={item.line1}
-                  className={`flex items-center justify-center gap-3.5 px-4 py-1.5 ${
+                  className={`flex items-center justify-start gap-2.5 rounded-xl bg-[#fdf4ea]/75 px-3 py-2.5 sm:justify-center sm:gap-3.5 sm:px-4 sm:py-2 lg:rounded-none lg:bg-transparent lg:py-1.5 ${
                     idx < TRUST_ITEMS.length - 1
                       ? 'lg:border-r lg:border-[#dfc0a5]'
                       : ''
                   }`}
                 >
                   <Icon />
-                  <div className="text-left leading-snug">
-                    <p className="text-[14px] font-semibold text-[#3f1417] sm:text-[15px]">
+                  <div className="min-w-0 text-left leading-tight">
+                    <p className="text-[12.5px] font-semibold text-[#3f1417] sm:text-[15px]">
                       {item.line1}
                     </p>
-                    <p className="text-[13.5px] font-medium text-[#57282b] sm:text-[14.5px]">
+                    <p className="mt-0.5 text-[11.5px] font-medium text-[#57282b] sm:text-[14.5px]">
                       {item.line2}
                     </p>
                   </div>

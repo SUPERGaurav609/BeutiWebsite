@@ -249,9 +249,9 @@ export default function ProfileDashboard({ user, onUpdateUser, onLogout }) {
           className="pointer-events-none absolute inset-0 h-full w-full -scale-x-100 object-cover object-center"
         />
 
-        <div className="relative mx-auto flex min-h-[210px] max-w-[1400px] flex-col items-center justify-center gap-4 px-4 pb-14 pt-8 text-center sm:min-h-[235px] sm:px-6 sm:pb-16 sm:pt-10 lg:px-8">
-          <div className="max-w-[600px]">
-            <nav className="mb-2 flex items-center justify-center gap-1.5 text-[12.5px] font-medium text-[#680912]">
+        <div className="relative mx-auto flex min-h-[190px] max-w-[1400px] flex-col items-center justify-center gap-4 px-4 py-7 text-center sm:min-h-[235px] sm:px-6 sm:pb-16 sm:pt-10 lg:px-8">
+          <div className="w-full max-w-[600px] rounded-2xl border border-[#ebd4be]/80 bg-[#fff7ee]/88 px-4 py-4 shadow-[0_10px_26px_rgba(94,7,16,0.1)] backdrop-blur-sm sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none">
+            <nav className="mb-1.5 flex items-center justify-center gap-1.5 text-[12px] font-medium text-[#680912] sm:mb-2 sm:text-[12.5px]">
               <Link href="/" className="hover:underline">
                 Home
               </Link>
@@ -259,14 +259,14 @@ export default function ProfileDashboard({ user, onUpdateUser, onLogout }) {
               <span className="font-semibold">My Profile</span>
             </nav>
 
-            <h1 className="font-serif text-[32px] font-bold leading-tight tracking-tight text-[#5e0710] sm:text-[40px]">
+            <h1 className="font-serif text-[28px] font-bold leading-tight tracking-tight text-[#5e0710] sm:text-[40px]">
               Welcome, {profileForm.name}
             </h1>
 
             <div className="mt-2 flex items-center justify-center gap-3 sm:gap-4">
               <span className="hidden h-px w-14 bg-gradient-to-r from-transparent to-[#8d524c] sm:block" />
-              <p className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#680912] sm:text-[14px]">
-                <Award className="h-4 w-4 text-[#b8864b]" />
+              <p className="inline-flex flex-wrap items-center justify-center gap-1.5 text-[12px] font-semibold text-[#680912] sm:text-[14px]">
+                <Award className="h-4 w-4 shrink-0 text-[#b8864b]" />
                 <span>Outline Belle Gold Member • 450 Reward Points</span>
               </p>
               <span className="hidden h-px w-14 bg-gradient-to-l from-transparent to-[#8d524c] sm:block" />
@@ -276,7 +276,7 @@ export default function ProfileDashboard({ user, onUpdateUser, onLogout }) {
       </section>
 
       {/* Main Dashboard Workspace over map.png */}
-      <section className="relative w-full overflow-hidden bg-[#f8e7d6] py-10 sm:py-12">
+      <section className="relative w-full overflow-hidden bg-[#f8e7d6] py-6 sm:py-12">
         <img
           src="/images/map.png"
           alt=""
@@ -285,26 +285,38 @@ export default function ProfileDashboard({ user, onUpdateUser, onLogout }) {
         />
 
         <div className="relative mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-12">
+          <div className="grid grid-cols-1 items-start gap-5 sm:gap-7 lg:grid-cols-12">
             {/* Left Sidebar */}
-            <aside className="rounded-[22px] border border-[#e7cbb0] bg-[#fffaf4]/94 p-5 shadow-[0_12px_30px_rgba(94,7,16,0.07)] backdrop-blur-xs lg:sticky lg:top-28 lg:col-span-3">
+            <aside className="rounded-[22px] border border-[#e7cbb0] bg-[#fffaf4]/94 p-4 shadow-[0_12px_30px_rgba(94,7,16,0.07)] backdrop-blur-xs sm:p-5 lg:sticky lg:top-28 lg:col-span-3">
               {/* User Summary */}
-              <div className="flex items-center gap-3.5 border-b border-[#efe0d0] pb-4">
-                <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-full border-2 border-[#d49f5c] bg-gradient-to-br from-[#680912] to-[#9b1b29] font-serif text-[17px] font-bold text-[#f6d5a3]">
-                  {initials}
+              <div className="flex items-center justify-between gap-3 border-b border-[#efe0d0] pb-3.5 sm:pb-4">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-[#d49f5c] bg-gradient-to-br from-[#680912] to-[#9b1b29] font-serif text-[15px] font-bold text-[#f6d5a3] sm:h-13 sm:w-13 sm:text-[17px]">
+                    {initials}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate font-serif text-[16px] font-bold text-[#4c0c12] sm:text-[17px]">
+                      {profileForm.name}
+                    </p>
+                    <p className="truncate text-[11.5px] text-[#7a5456] sm:text-[12px]">
+                      {profileForm.email}
+                    </p>
+                  </div>
                 </div>
-                <div className="min-w-0">
-                  <p className="truncate font-serif text-[17px] font-bold text-[#4c0c12]">
-                    {profileForm.name}
-                  </p>
-                  <p className="truncate text-[12px] text-[#7a5456]">
-                    {profileForm.email}
-                  </p>
-                </div>
+
+                {/* Compact Mobile Logout */}
+                <button
+                  type="button"
+                  onClick={onLogout}
+                  className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border border-[#680912]/30 bg-white px-3 py-1.5 text-[11.5px] font-semibold text-[#680912] transition hover:bg-[#680912] hover:text-white lg:hidden"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  <span>Logout</span>
+                </button>
               </div>
 
               {/* Navigation Tabs */}
-              <nav className="mt-4 space-y-1.5">
+              <nav className="mt-3.5 grid grid-cols-2 gap-2 sm:mt-4 lg:block lg:space-y-1.5">
                 {TABS.map((tab) => {
                   const Icon = tab.icon
                   const active = activeTab === tab.id
@@ -316,21 +328,21 @@ export default function ProfileDashboard({ user, onUpdateUser, onLogout }) {
                         setActiveTab(tab.id)
                         setSelectedOrderId(null)
                       }}
-                      className={`flex w-full cursor-pointer items-center gap-3 rounded-xl px-4 py-2.5 text-left text-[13.5px] font-semibold transition ${
+                      className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-center text-[12.5px] font-semibold transition lg:justify-start lg:gap-3 lg:px-4 lg:text-left lg:text-[13.5px] ${
                         active
                           ? 'bg-[#680912] text-white shadow-xs'
-                          : 'text-[#4c0c12] hover:bg-[#fbe8d6]'
+                          : 'bg-[#fdf6ef]/80 text-[#4c0c12] hover:bg-[#fbe8d6] lg:bg-transparent'
                       }`}
                     >
                       <Icon className="h-4 w-4 shrink-0" />
-                      <span>{tab.label}</span>
+                      <span className="truncate">{tab.label}</span>
                     </button>
                   )
                 })}
               </nav>
 
               {/* Bottom Quick Stats */}
-              <div className="mt-5 grid grid-cols-2 gap-2.5 border-t border-[#efe0d0] pt-4 text-center">
+              <div className="mt-5 hidden grid-cols-2 gap-2.5 border-t border-[#efe0d0] pt-4 text-center lg:grid">
                 <div className="rounded-xl bg-[#fbe8d6]/70 p-2.5">
                   <p className="font-serif text-[18px] font-bold text-[#4c0c12]">
                     {SAMPLE_ORDERS.length}
@@ -345,11 +357,11 @@ export default function ProfileDashboard({ user, onUpdateUser, onLogout }) {
                 </div>
               </div>
 
-              {/* Sidebar Logout Button */}
+              {/* Desktop Sidebar Logout Button */}
               <button
                 type="button"
                 onClick={onLogout}
-                className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#680912]/30 bg-white px-4 py-2.5 text-[13.5px] font-semibold text-[#680912] transition hover:bg-[#680912] hover:text-white"
+                className="mt-4 hidden w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#680912]/30 bg-white px-4 py-2.5 text-[13.5px] font-semibold text-[#680912] transition hover:bg-[#680912] hover:text-white lg:flex"
               >
                 <LogOut className="h-4 w-4" />
                 <span>Logout</span>
@@ -357,7 +369,7 @@ export default function ProfileDashboard({ user, onUpdateUser, onLogout }) {
             </aside>
 
             {/* Right Main Panel */}
-            <div className="min-h-[560px] rounded-[22px] border border-[#e7cbb0] bg-[#fffaf4]/94 p-6 shadow-[0_12px_30px_rgba(94,7,16,0.07)] backdrop-blur-xs sm:p-7 lg:col-span-9">
+            <div className="min-h-[420px] rounded-[22px] border border-[#e7cbb0] bg-[#fffaf4]/94 p-4 shadow-[0_12px_30px_rgba(94,7,16,0.07)] backdrop-blur-xs sm:p-7 lg:col-span-9 lg:min-h-[560px]">
               {/* TAB 1: ORDER HISTORY */}
               {activeTab === 'orders' && !selectedOrder && (
                 <div>

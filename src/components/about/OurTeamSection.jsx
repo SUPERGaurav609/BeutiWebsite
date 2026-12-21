@@ -11,8 +11,8 @@ export default function OurTeamSection() {
         className="pointer-events-none absolute inset-0 h-full w-full object-cover object-left"
       />
 
-      <div className="relative mx-auto flex min-h-[300px] max-w-[1400px] items-center justify-end px-4 py-12 sm:min-h-[340px] sm:px-6 lg:min-h-[370px] lg:px-10">
-        <div className="w-full max-w-[490px] lg:w-[46%] lg:pr-4">
+      <div className="relative mx-auto flex min-h-[290px] max-w-[1400px] items-center justify-end px-4 py-8 sm:min-h-[340px] sm:px-6 sm:py-12 lg:min-h-[370px] lg:px-10">
+        <div className="w-full max-w-[490px] rounded-2xl border border-[#ebd4be]/80 bg-[#fff7ee]/90 p-5 shadow-[0_12px_32px_rgba(94,7,16,0.12)] backdrop-blur-sm sm:p-6 lg:w-[46%] lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:pr-4 lg:shadow-none lg:backdrop-blur-none">
           {/* Calligraphic Heading + Gold Diamond Line */}
           <div className="flex items-center gap-3">
             <h2

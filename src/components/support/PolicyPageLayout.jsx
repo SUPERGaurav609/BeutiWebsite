@@ -27,36 +27,38 @@ export default function PolicyPageLayout({
           className="pointer-events-none absolute inset-0 h-full w-full -scale-x-100 object-cover object-center"
         />
 
-        <div className="relative mx-auto flex min-h-[210px] max-w-[1400px] flex-col items-center justify-center px-4 pb-14 pt-8 text-center sm:min-h-[240px] sm:px-6 sm:pb-16 sm:pt-10 lg:px-8">
-          <nav className="mb-2 flex items-center gap-1.5 text-[12.5px] font-medium text-[#680912]">
-            <Link href="/" className="hover:underline">
-              Home
-            </Link>
-            <ChevronRight className="h-3.5 w-3.5 opacity-75" />
-            <span className="font-semibold">{title}</span>
-          </nav>
+        <div className="relative mx-auto flex min-h-[180px] max-w-[1400px] flex-col items-center justify-center px-4 py-7 text-center sm:min-h-[240px] sm:px-6 sm:pb-16 sm:pt-10 lg:px-8">
+          <div className="w-full max-w-[560px] rounded-2xl border border-[#ebd4be]/80 bg-[#fff7ee]/88 px-4 py-4 shadow-[0_10px_26px_rgba(94,7,16,0.1)] backdrop-blur-sm sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none">
+            <nav className="mb-1.5 flex items-center justify-center gap-1.5 text-[12px] font-medium text-[#680912] sm:mb-2 sm:text-[12.5px]">
+              <Link href="/" className="hover:underline">
+                Home
+              </Link>
+              <ChevronRight className="h-3.5 w-3.5 opacity-75" />
+              <span className="font-semibold">{title}</span>
+            </nav>
 
-          <h1
-            className="text-[42px] font-normal leading-none text-[#5e0710] sm:text-[52px]"
-            style={{ fontFamily: '"Great Vibes", "Playfair Display", serif' }}
-          >
-            {title}
-          </h1>
+            <h1
+              className="text-[36px] font-normal leading-none text-[#5e0710] sm:text-[52px]"
+              style={{ fontFamily: '"Great Vibes", "Playfair Display", serif' }}
+            >
+              {title}
+            </h1>
 
-          <div className="mt-2 flex items-center justify-center gap-3 sm:gap-5">
-            <span className="hidden h-px w-20 bg-gradient-to-r from-transparent to-[#8d524c] sm:block md:w-28" />
-            <span className="hidden h-2 w-2 rotate-45 bg-[#680912] sm:block" />
-            <p className="font-serif text-[15px] font-bold text-[#4c0c12] sm:text-[17px]">
-              {subtitle}
-            </p>
-            <span className="hidden h-2 w-2 rotate-45 bg-[#680912] sm:block" />
-            <span className="hidden h-px w-20 bg-gradient-to-l from-transparent to-[#8d524c] sm:block md:w-28" />
+            <div className="mt-2 flex items-center justify-center gap-3 sm:gap-5">
+              <span className="hidden h-px w-20 bg-gradient-to-r from-transparent to-[#8d524c] sm:block md:w-28" />
+              <span className="hidden h-2 w-2 rotate-45 bg-[#680912] sm:block" />
+              <p className="font-serif text-[14.5px] font-bold text-[#4c0c12] sm:text-[17px]">
+                {subtitle}
+              </p>
+              <span className="hidden h-2 w-2 rotate-45 bg-[#680912] sm:block" />
+              <span className="hidden h-px w-20 bg-gradient-to-l from-transparent to-[#8d524c] sm:block md:w-28" />
+            </div>
           </div>
         </div>
       </section>
 
       {/* Content Workspace over map.png */}
-      <section className="relative w-full overflow-hidden bg-[#f8e7d6] py-10 sm:py-12">
+      <section className="relative w-full overflow-hidden bg-[#f8e7d6] py-6 sm:py-12">
         <img
           src="/images/map.png"
           alt=""
@@ -65,23 +67,23 @@ export default function PolicyPageLayout({
         />
 
         <div className="relative mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-12">
+          <div className="grid grid-cols-1 items-start gap-5 sm:gap-7 lg:grid-cols-12">
             {/* Sidebar Navigation */}
-            <aside className="rounded-[22px] border border-[#e7cbb0] bg-[#fffaf4]/94 p-5 shadow-[0_10px_28px_rgba(94,7,16,0.06)] backdrop-blur-xs lg:col-span-3">
+            <aside className="rounded-[22px] border border-[#e7cbb0] bg-[#fffaf4]/94 p-4 shadow-[0_10px_28px_rgba(94,7,16,0.06)] backdrop-blur-xs sm:p-5 lg:col-span-3">
               <p className="font-serif text-[16px] font-bold text-[#4c0c12]">
                 Customer Care
               </p>
-              <nav className="mt-3 space-y-1.5">
+              <nav className="mt-3 grid grid-cols-2 gap-2 lg:block lg:space-y-1.5">
                 {POLICY_LINKS.map((item) => {
                   const active = item.href === currentHref
                   return (
                     <Link
                       key={item.href}
                       href={item.href}
-                      className={`block rounded-xl px-3.5 py-2 text-[13.5px] font-semibold transition ${
+                      className={`block truncate rounded-xl px-3 py-2 text-center text-[12.5px] font-semibold transition lg:px-3.5 lg:text-left lg:text-[13.5px] ${
                         active
                           ? 'bg-[#680912] text-white shadow-xs'
-                          : 'text-[#4c0c12] hover:bg-[#fbe8d6]'
+                          : 'bg-[#fdf6ef]/80 text-[#4c0c12] hover:bg-[#fbe8d6] lg:bg-transparent'
                       }`}
                     >
                       {item.label}
@@ -90,11 +92,11 @@ export default function PolicyPageLayout({
                 })}
               </nav>
 
-              <div className="mt-5 border-t border-[#efe0d0] pt-4">
+              <div className="mt-4 flex items-center justify-between border-t border-[#efe0d0] pt-3.5 lg:mt-5 lg:block lg:pt-4">
                 <p className="text-[12px] text-[#6f4b4d]">Need personal help?</p>
                 <Link
                   href="/contact"
-                  className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-bold text-[#680912] hover:underline"
+                  className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#680912] hover:underline lg:mt-2"
                 >
                   <span>Contact Us</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -103,7 +105,7 @@ export default function PolicyPageLayout({
             </aside>
 
             {/* Policy Content Card */}
-            <article className="rounded-[22px] border border-[#e7cbb0] bg-[#fffaf4]/95 p-6 shadow-[0_12px_30px_rgba(94,7,16,0.07)] backdrop-blur-xs sm:p-8 lg:col-span-9">
+            <article className="rounded-[22px] border border-[#e7cbb0] bg-[#fffaf4]/95 p-5 shadow-[0_12px_30px_rgba(94,7,16,0.07)] backdrop-blur-xs sm:p-8 lg:col-span-9">
               {updatedDate && (
                 <p className="mb-4 text-[12px] font-semibold uppercase tracking-wider text-[#8e4b50]">
                   Last Updated: {updatedDate}

@@ -49,7 +49,7 @@ export default function ContactFormSection() {
       <div className="relative mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
           {/* Left Column: Get in Touch */}
-          <div className="flex flex-col justify-between rounded-[20px] border border-[#ebd4be]/80 bg-gradient-to-b from-[#fffaf4]/92 via-[#fffaf4]/75 to-transparent p-6 sm:p-7 lg:col-span-5">
+          <div className="flex flex-col justify-between rounded-[20px] border border-[#ebd4be]/85 bg-[#fffaf4]/94 p-5 shadow-[0_10px_26px_rgba(94,7,16,0.06)] backdrop-blur-xs sm:p-7 lg:col-span-5 lg:border-[#ebd4be]/80 lg:bg-gradient-to-b lg:from-[#fffaf4]/92 lg:via-[#fffaf4]/75 lg:to-transparent lg:shadow-none lg:backdrop-blur-none">
             <div>
               <h2
                 className="text-[38px] leading-none text-[#5e0710] sm:text-[44px]"
@@ -137,7 +137,7 @@ export default function ContactFormSection() {
           </div>
 
           {/* Right Column: Send Us a Message */}
-          <div className="rounded-[20px] border border-[#ebd4be] bg-[#fffaf4]/85 p-6 shadow-[0_10px_30px_rgba(94,7,16,0.05)] backdrop-blur-xs sm:p-8 lg:col-span-7">
+          <div className="rounded-[20px] border border-[#ebd4be] bg-[#fffaf4]/94 p-5 shadow-[0_10px_30px_rgba(94,7,16,0.05)] backdrop-blur-xs sm:p-8 lg:col-span-7 lg:bg-[#fffaf4]/85">
             <h2
               className="text-[38px] leading-none text-[#5e0710] sm:text-[44px]"
               style={{ fontFamily: '"Great Vibes", "Playfair Display", serif' }}

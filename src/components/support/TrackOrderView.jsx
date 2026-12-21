@@ -70,36 +70,38 @@ export default function TrackOrderView() {
           className="pointer-events-none absolute inset-0 h-full w-full -scale-x-100 object-cover object-center"
         />
 
-        <div className="relative mx-auto flex min-h-[220px] max-w-[1400px] flex-col items-center justify-center px-4 pb-14 pt-8 text-center sm:min-h-[250px] sm:px-6 sm:pb-16 sm:pt-10 lg:px-8">
-          <nav className="mb-2 flex items-center gap-1.5 text-[12.5px] font-medium text-[#680912]">
-            <Link href="/" className="hover:underline">
-              Home
-            </Link>
-            <ChevronRight className="h-3.5 w-3.5 opacity-75" />
-            <span className="font-semibold">Track Order</span>
-          </nav>
+        <div className="relative mx-auto flex min-h-[180px] max-w-[1400px] flex-col items-center justify-center px-4 py-7 text-center sm:min-h-[250px] sm:px-6 sm:pb-16 sm:pt-10 lg:px-8">
+          <div className="w-full max-w-[560px] rounded-2xl border border-[#ebd4be]/80 bg-[#fff7ee]/88 px-4 py-4 shadow-[0_10px_26px_rgba(94,7,16,0.1)] backdrop-blur-sm sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none">
+            <nav className="mb-1.5 flex items-center justify-center gap-1.5 text-[12px] font-medium text-[#680912] sm:mb-2 sm:text-[12.5px]">
+              <Link href="/" className="hover:underline">
+                Home
+              </Link>
+              <ChevronRight className="h-3.5 w-3.5 opacity-75" />
+              <span className="font-semibold">Track Order</span>
+            </nav>
 
-          <h1
-            className="text-[44px] font-normal leading-none text-[#5e0710] sm:text-[54px]"
-            style={{ fontFamily: '"Great Vibes", "Playfair Display", serif' }}
-          >
-            Track Your Order
-          </h1>
+            <h1
+              className="text-[38px] font-normal leading-none text-[#5e0710] sm:text-[54px]"
+              style={{ fontFamily: '"Great Vibes", "Playfair Display", serif' }}
+            >
+              Track Your Order
+            </h1>
 
-          <div className="mt-2 flex items-center justify-center gap-3 sm:gap-5">
-            <span className="hidden h-px w-20 bg-gradient-to-r from-transparent to-[#8d524c] sm:block md:w-28" />
-            <span className="hidden h-2 w-2 rotate-45 bg-[#680912] sm:block" />
-            <p className="font-serif text-[16px] font-bold text-[#4c0c12] sm:text-[18px]">
-              Real-Time Shipment Updates
-            </p>
-            <span className="hidden h-2 w-2 rotate-45 bg-[#680912] sm:block" />
-            <span className="hidden h-px w-20 bg-gradient-to-l from-transparent to-[#8d524c] sm:block md:w-28" />
+            <div className="mt-2 flex items-center justify-center gap-3 sm:gap-5">
+              <span className="hidden h-px w-20 bg-gradient-to-r from-transparent to-[#8d524c] sm:block md:w-28" />
+              <span className="hidden h-2 w-2 rotate-45 bg-[#680912] sm:block" />
+              <p className="font-serif text-[14.5px] font-bold text-[#4c0c12] sm:text-[18px]">
+                Real-Time Shipment Updates
+              </p>
+              <span className="hidden h-2 w-2 rotate-45 bg-[#680912] sm:block" />
+              <span className="hidden h-px w-20 bg-gradient-to-l from-transparent to-[#8d524c] sm:block md:w-28" />
+            </div>
           </div>
         </div>
       </section>
 
       {/* Main Tracker Workspace over map.png */}
-      <section className="relative w-full overflow-hidden bg-[#f8e7d6] py-10 sm:py-12">
+      <section className="relative w-full overflow-hidden bg-[#f8e7d6] py-6 sm:py-12">
         <img
           src="/images/map.png"
           alt=""
@@ -109,7 +111,7 @@ export default function TrackOrderView() {
 
         <div className="relative mx-auto max-w-[1000px] px-4 sm:px-6 lg:px-8">
           {/* Lookup Card */}
-          <div className="rounded-[22px] border border-[#e7cbb0] bg-[#fffaf4]/95 p-6 shadow-[0_14px_34px_rgba(94,7,16,0.08)] backdrop-blur-xs sm:p-8">
+          <div className="rounded-[22px] border border-[#e7cbb0] bg-[#fffaf4]/95 p-4 shadow-[0_14px_34px_rgba(94,7,16,0.08)] backdrop-blur-xs sm:p-8">
             <form
               onSubmit={handleTrack}
               className="grid grid-cols-1 gap-4 sm:grid-cols-12"

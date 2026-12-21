@@ -182,41 +182,43 @@ export default function CartView() {
           className="pointer-events-none absolute inset-0 h-full w-full -scale-x-100 object-cover object-center"
         />
 
-        <div className="relative mx-auto flex min-h-[220px] max-w-[1400px] flex-col items-center justify-center px-4 pb-14 pt-8 text-center sm:min-h-[250px] sm:px-6 sm:pb-16 sm:pt-10 lg:px-8">
-          <nav className="mb-2 flex items-center gap-1.5 text-[12.5px] font-medium text-[#680912]">
-            <Link href="/" className="hover:underline">
-              Home
-            </Link>
-            <ChevronRight className="h-3.5 w-3.5 opacity-75" />
-            <Link href="/shop" className="hover:underline">
-              Shop
-            </Link>
-            <ChevronRight className="h-3.5 w-3.5 opacity-75" />
-            <span className="font-semibold">Cart</span>
-          </nav>
+        <div className="relative mx-auto flex min-h-[180px] max-w-[1400px] flex-col items-center justify-center px-4 py-7 text-center sm:min-h-[250px] sm:px-6 sm:pb-16 sm:pt-10 lg:px-8">
+          <div className="w-full max-w-[540px] rounded-2xl border border-[#ebd4be]/80 bg-[#fff7ee]/88 px-4 py-4 shadow-[0_10px_26px_rgba(94,7,16,0.1)] backdrop-blur-sm sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none">
+            <nav className="mb-1.5 flex items-center justify-center gap-1.5 text-[12px] font-medium text-[#680912] sm:mb-2 sm:text-[12.5px]">
+              <Link href="/" className="hover:underline">
+                Home
+              </Link>
+              <ChevronRight className="h-3.5 w-3.5 opacity-75" />
+              <Link href="/shop" className="hover:underline">
+                Shop
+              </Link>
+              <ChevronRight className="h-3.5 w-3.5 opacity-75" />
+              <span className="font-semibold">Cart</span>
+            </nav>
 
-          <h1
-            className="text-[44px] font-normal leading-none text-[#5e0710] sm:text-[54px]"
-            style={{ fontFamily: '"Great Vibes", "Playfair Display", serif' }}
-          >
-            Your Beauty Bag
-          </h1>
+            <h1
+              className="text-[38px] font-normal leading-none text-[#5e0710] sm:text-[54px]"
+              style={{ fontFamily: '"Great Vibes", "Playfair Display", serif' }}
+            >
+              Your Beauty Bag
+            </h1>
 
-          <div className="mt-2 flex items-center justify-center gap-3 sm:gap-5">
-            <span className="hidden h-px w-20 bg-gradient-to-r from-transparent to-[#8d524c] sm:block md:w-28" />
-            <span className="hidden h-2 w-2 rotate-45 bg-[#680912] sm:block" />
-            <p className="font-serif text-[16px] font-bold text-[#4c0c12] sm:text-[18px]">
-              {summary.totalCount}{' '}
-              {summary.totalCount === 1 ? 'Item' : 'Items'} Selected
-            </p>
-            <span className="hidden h-2 w-2 rotate-45 bg-[#680912] sm:block" />
-            <span className="hidden h-px w-20 bg-gradient-to-l from-transparent to-[#8d524c] sm:block md:w-28" />
+            <div className="mt-2 flex items-center justify-center gap-3 sm:gap-5">
+              <span className="hidden h-px w-20 bg-gradient-to-r from-transparent to-[#8d524c] sm:block md:w-28" />
+              <span className="hidden h-2 w-2 rotate-45 bg-[#680912] sm:block" />
+              <p className="font-serif text-[15px] font-bold text-[#4c0c12] sm:text-[18px]">
+                {summary.totalCount}{' '}
+                {summary.totalCount === 1 ? 'Item' : 'Items'} Selected
+              </p>
+              <span className="hidden h-2 w-2 rotate-45 bg-[#680912] sm:block" />
+              <span className="hidden h-px w-20 bg-gradient-to-l from-transparent to-[#8d524c] sm:block md:w-28" />
+            </div>
           </div>
         </div>
       </section>
 
       {/* Main Cart Workspace over map.png luxury silk background */}
-      <section className="relative w-full overflow-hidden bg-[#f8e7d6] py-10 sm:py-12">
+      <section className="relative w-full overflow-hidden bg-[#f8e7d6] py-6 sm:py-12">
         <img
           src="/images/map.png"
           alt=""
@@ -263,7 +265,7 @@ export default function CartView() {
 
           {items.length === 0 ? (
             /* Empty Cart State */
-            <div className="mx-auto max-w-[540px] rounded-[24px] border border-[#e7cbb0] bg-[#fffaf4]/95 px-8 py-14 text-center shadow-[0_14px_36px_rgba(94,7,16,0.08)]">
+            <div className="mx-auto max-w-[540px] rounded-[24px] border border-[#e7cbb0] bg-[#fffaf4]/95 px-5 py-10 text-center shadow-[0_14px_36px_rgba(94,7,16,0.08)] sm:px-8 sm:py-14">
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#fbe8d6] text-[#680912]">
                 <ShoppingBag className="h-8 w-8" strokeWidth={1.75} />
               </div>
@@ -294,9 +296,9 @@ export default function CartView() {
                   return (
                     <div
                       key={item.id}
-                      className="flex flex-col gap-4 rounded-[20px] border border-[#ebd4be] bg-[#fffaf4]/92 p-4 shadow-[0_10px_26px_rgba(94,7,16,0.06)] backdrop-blur-xs sm:flex-row sm:items-center sm:p-5"
+                      className="flex flex-row items-start gap-3.5 rounded-[20px] border border-[#ebd4be] bg-[#fffaf4]/92 p-3.5 shadow-[0_10px_26px_rgba(94,7,16,0.06)] backdrop-blur-xs sm:items-center sm:gap-4 sm:p-5"
                     >
-                      <div className="h-28 w-full shrink-0 overflow-hidden rounded-2xl bg-[#fbe8d6] sm:w-28">
+                      <div className="h-22 w-22 shrink-0 overflow-hidden rounded-2xl bg-[#fbe8d6] sm:h-28 sm:w-28">
                         <img
                           src={item.image}
                           alt={item.name}
@@ -304,30 +306,30 @@ export default function CartView() {
                         />
                       </div>
 
-                      <div className="flex flex-1 flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                        <div>
-                          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8e4b50]">
+                      <div className="flex min-w-0 flex-1 flex-col justify-between gap-2.5 sm:flex-row sm:items-center sm:gap-3">
+                        <div className="min-w-0">
+                          <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#8e4b50] sm:text-[11px]">
                             {item.category} • {item.size}
                           </span>
-                          <h3 className="mt-0.5 font-serif text-[18px] font-bold text-[#4c0c12]">
+                          <h3 className="mt-0.5 truncate font-serif text-[16px] font-bold text-[#4c0c12] sm:text-[18px]">
                             {item.name}
                           </h3>
 
-                          <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
-                            <span className="text-[16px] font-bold text-[#4c0c12]">
+                          <div className="mt-1 flex flex-wrap items-baseline gap-1.5 sm:mt-1.5 sm:gap-2">
+                            <span className="text-[15px] font-bold text-[#4c0c12] sm:text-[16px]">
                               ₹{item.price.toLocaleString('en-IN')}
                             </span>
-                            <span className="text-[13px] text-[#9b7a7b] line-through">
+                            <span className="text-[12px] text-[#9b7a7b] line-through sm:text-[13px]">
                               ₹{item.originalPrice.toLocaleString('en-IN')}
                             </span>
-                            <span className="rounded-full bg-[#fbe8d6] px-2.5 py-0.5 text-[11px] font-semibold text-[#680912]">
+                            <span className="rounded-full bg-[#fbe8d6] px-2 py-0.5 text-[10.5px] font-semibold text-[#680912] sm:px-2.5 sm:text-[11px]">
                               Save ₹{savings.toLocaleString('en-IN')}
                             </span>
                           </div>
                         </div>
 
                         {/* Qty Stepper + Line Total + Remove */}
-                        <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
+                        <div className="flex items-center justify-between gap-3 sm:flex-col sm:items-end sm:gap-4">
                           <div className="flex items-center rounded-full border border-[#e3cbb4] bg-white p-1">
                             <button
                               type="button"
@@ -371,7 +373,7 @@ export default function CartView() {
               </div>
 
               {/* Right: Order Summary Card */}
-              <div className="rounded-[22px] border border-[#e7cbb0] bg-[#fffaf4]/95 p-6 shadow-[0_14px_34px_rgba(94,7,16,0.08)] backdrop-blur-xs lg:col-span-4">
+              <div className="rounded-[22px] border border-[#e7cbb0] bg-[#fffaf4]/95 p-5 shadow-[0_14px_34px_rgba(94,7,16,0.08)] backdrop-blur-xs sm:p-6 lg:col-span-4">
                 <h2
                   className="text-[38px] font-normal leading-none text-[#5e0710]"
                   style={{ fontFamily: '"Great Vibes", "Playfair Display", serif' }}

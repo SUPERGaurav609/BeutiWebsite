@@ -12,7 +12,7 @@ export default function OurLocationSection() {
       />
 
       <div className="relative mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 items-center gap-6 rounded-[20px] border border-[#e9cfb6] bg-[#fffaf4]/85 p-3 shadow-[0_10px_30px_rgba(94,7,16,0.08)] backdrop-blur-xs lg:w-[82%] lg:grid-cols-12 lg:p-3.5">
+        <div className="grid grid-cols-1 items-center gap-5 rounded-[20px] border border-[#e9cfb6] bg-[#fffaf4]/94 p-3 shadow-[0_10px_30px_rgba(94,7,16,0.08)] backdrop-blur-xs sm:gap-6 lg:w-[82%] lg:grid-cols-12 lg:bg-[#fffaf4]/85 lg:p-3.5">
           {/* Left: Embedded Google Map */}
           <div className="overflow-hidden rounded-[14px] border border-[#ead9c7] bg-[#f4ece3] lg:col-span-7">
             <iframe

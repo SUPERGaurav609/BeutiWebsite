@@ -80,28 +80,28 @@ export default function Footer() {
 
   return (
     <footer className="w-full border-t border-[#d8b48a]/35 bg-[#46040b] text-white">
-      <div className="mx-auto max-w-[1400px] px-4 pt-10 pb-8 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-12 lg:gap-0">
+      <div className="mx-auto max-w-[1400px] px-5 pt-9 pb-7 sm:px-6 sm:pt-10 sm:pb-8 lg:px-8">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-7 sm:grid-cols-2 lg:grid-cols-12 lg:gap-0">
           {/* Column 1: Brand Logo & Tagline */}
-          <div className="flex flex-col items-start justify-center lg:col-span-3 lg:items-center lg:pr-6">
+          <div className="col-span-2 flex flex-col items-center justify-center border-b border-[#b8895e]/25 pb-6 text-center lg:col-span-3 lg:border-b-0 lg:pb-0 lg:pr-6">
             <Link href="/" className="inline-flex flex-col items-center text-center">
               <img
                 src="/images/logo.png"
                 alt="Outline Belle"
-                className="h-24 w-auto object-contain brightness-110"
+                className="h-20 w-auto object-contain brightness-110 sm:h-24"
               />
-              <span className="mt-2 font-serif text-[14.5px] tracking-wide text-[#e8c591]">
+              <span className="mt-2 font-serif text-[14px] tracking-wide text-[#e8c591] sm:text-[14.5px]">
                 Beauty Beyond Ordinary
               </span>
             </Link>
           </div>
 
           {/* Column 2: Quick Links */}
-          <div className="lg:col-span-2 lg:border-l lg:border-[#b8895e]/30 lg:pl-7">
+          <div className="col-span-1 lg:col-span-2 lg:border-l lg:border-[#b8895e]/30 lg:pl-7">
             <h3 className="text-[15px] font-semibold tracking-wide text-white">
               Quick Links
             </h3>
-            <ul className="mt-4 space-y-2.5">
+            <ul className="mt-3.5 space-y-2.5 sm:mt-4">
               {QUICK_LINKS.map((item) => (
                 <li key={item.label}>
                   <Link
@@ -116,11 +116,11 @@ export default function Footer() {
           </div>
 
           {/* Column 3: Customer Care */}
-          <div className="lg:col-span-2 lg:border-l lg:border-[#b8895e]/30 lg:pl-7">
+          <div className="col-span-1 lg:col-span-2 lg:border-l lg:border-[#b8895e]/30 lg:pl-7">
             <h3 className="text-[15px] font-semibold tracking-wide text-white">
               Customer Care
             </h3>
-            <ul className="mt-4 space-y-2.5">
+            <ul className="mt-3.5 space-y-2.5 sm:mt-4">
               {CUSTOMER_CARE.map((item) => (
                 <li key={item.label}>
                   <Link
@@ -135,11 +135,12 @@ export default function Footer() {
           </div>
 
           {/* Column 4: Follow Us */}
-          <div className="lg:col-span-2 lg:border-l lg:border-[#b8895e]/30 lg:pl-7">
-            <h3 className="text-[15px] font-semibold tracking-wide text-white">
-              Follow Us
-            </h3>
-            <div className="mt-4 flex flex-wrap items-center gap-2.5">
+          <div className="col-span-2 flex flex-wrap items-start justify-between gap-5 border-t border-[#b8895e]/25 pt-6 sm:col-span-1 sm:block sm:border-t-0 sm:pt-0 lg:col-span-2 lg:border-l lg:border-[#b8895e]/30 lg:pl-7">
+            <div>
+              <h3 className="text-[15px] font-semibold tracking-wide text-white">
+                Follow Us
+              </h3>
+              <div className="mt-3.5 flex flex-wrap items-center gap-2.5 sm:mt-4">
               {/* Instagram */}
               <a
                 href="https://instagram.com"
@@ -193,10 +194,11 @@ export default function Footer() {
                   <path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.4H8v3h2.6V21h2.9Z" />
                 </svg>
               </a>
+              </div>
             </div>
 
             {/* Contact Info */}
-            <div className="mt-5 space-y-2">
+            <div className="space-y-2 sm:mt-5">
               <h4 className="text-[13.5px] font-semibold tracking-wide text-[#f2cc93]">
                 Contact Us
               </h4>
@@ -218,7 +220,7 @@ export default function Footer() {
           </div>
 
           {/* Column 5: Download Our App */}
-          <div className="lg:col-span-3 lg:border-l lg:border-[#b8895e]/30 lg:pl-7">
+          <div className="col-span-2 border-t border-[#b8895e]/25 pt-6 sm:col-span-1 sm:border-t-0 sm:pt-0 lg:col-span-3 lg:border-l lg:border-[#b8895e]/30 lg:pl-7">
             <h3 className="text-[15px] font-semibold tracking-wide text-white">
               Download Our App
             </h3>
@@ -277,7 +279,7 @@ export default function Footer() {
 
       {/* Bottom Copyright Bar */}
       <div className="border-t border-[#b8895e]/35">
-        <div className="mx-auto flex max-w-[1400px] flex-col items-center justify-between gap-2 px-4 py-4 text-[12.5px] text-[#e6d5d2] sm:flex-row sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-[1400px] flex-col items-center justify-between gap-2 px-4 py-4 text-center text-[12.5px] text-[#e6d5d2] sm:flex-row sm:px-6 sm:text-left lg:px-8">
           <p>
             © {currentYear} Outline Belle. All rights reserved.
           </p>

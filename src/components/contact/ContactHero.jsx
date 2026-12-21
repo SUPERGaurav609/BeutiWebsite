@@ -8,8 +8,8 @@ export default function ContactHero() {
         className="pointer-events-none absolute inset-0 h-full w-full -scale-x-100 object-cover object-center"
       />
 
-      <div className="relative mx-auto flex min-h-[250px] max-w-[1400px] items-center justify-center px-4 pb-16 pt-10 text-center sm:min-h-[280px] sm:px-6 sm:pb-20 sm:pt-12 lg:px-8">
-        <div className="w-full max-w-[600px]">
+      <div className="relative mx-auto flex min-h-[220px] max-w-[1400px] items-center justify-center px-4 py-8 text-center sm:min-h-[280px] sm:px-6 sm:pb-20 sm:pt-12 lg:px-8">
+        <div className="w-full max-w-[600px] rounded-2xl border border-[#ebd4be]/80 bg-[#fff7ee]/88 px-5 py-5 shadow-[0_10px_26px_rgba(94,7,16,0.1)] backdrop-blur-sm sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none">
           <h1
             className="text-[44px] leading-none text-[#5e0710] sm:text-[56px]"
             style={{ fontFamily: '"Great Vibes", "Playfair Display", serif' }}

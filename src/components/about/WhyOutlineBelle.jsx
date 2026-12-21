@@ -50,10 +50,10 @@ export default function WhyOutlineBelle() {
         {/* Subtle left readability gradient */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#2c0207]/70 via-[#380309]/35 to-transparent"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#2c0207]/90 via-[#380309]/75 to-[#380309]/45 sm:from-[#2c0207]/70 sm:via-[#380309]/35 sm:to-transparent"
         />
 
-        <div className="relative mx-auto flex min-h-[340px] max-w-[1400px] items-center px-4 pb-16 pt-10 sm:min-h-[390px] sm:px-6 sm:pb-20 sm:pt-12 lg:min-h-[420px] lg:px-10">
+        <div className="relative mx-auto flex min-h-[320px] max-w-[1400px] items-center px-5 pb-16 pt-9 sm:min-h-[390px] sm:px-6 sm:pb-20 sm:pt-12 lg:min-h-[420px] lg:px-10">
           <div className="w-full max-w-[590px] lg:ml-[2%]">
             <h2
               className="text-[38px] leading-tight text-[#f6d5a3] drop-shadow-[0_2px_10px_rgba(0,0,0,0.35)] sm:text-[46px] lg:text-[50px]"

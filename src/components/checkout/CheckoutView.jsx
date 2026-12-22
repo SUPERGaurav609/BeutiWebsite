@@ -89,6 +89,13 @@ export default function CheckoutView() {
     state: 'Uttar Pradesh',
     pincode: '',
     saveAddress: true,
+    billingSameAsShipping: true,
+    billingName: '',
+    billingPhone: '',
+    billingAddress: '',
+    billingCity: '',
+    billingState: 'Uttar Pradesh',
+    billingPincode: '',
     upiId: '',
     cardNumber: '',
     cardExpiry: '',
@@ -384,6 +391,97 @@ export default function CheckoutView() {
                     />
                     <span>Save this address for future orders</span>
                   </label>
+                </div>
+
+                {/* 1B. Billing Address Card */}
+                <div className="rounded-[22px] border border-[#e7cbb0] bg-[#fffaf4]/92 p-6 shadow-[0_10px_28px_rgba(94,7,16,0.06)] backdrop-blur-xs sm:p-7">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-serif text-[20px] font-bold text-[#4c0c12]">
+                      Billing Details
+                    </h3>
+                    <span className="rounded-full bg-[#fbe8d6] px-3 py-0.5 text-[11px] font-semibold text-[#680912]">
+                      Invoice &amp; Tax
+                    </span>
+                  </div>
+
+                  <label className="mt-3 flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#ebd4be] bg-white px-4 py-3 text-[13px] font-medium text-[#4c0c12]">
+                    <input
+                      type="checkbox"
+                      name="billingSameAsShipping"
+                      checked={form.billingSameAsShipping}
+                      onChange={handleChange}
+                      className="h-4 w-4 rounded border-[#cfa98a] accent-[#680912]"
+                    />
+                    <span>Billing address is same as shipping address</span>
+                  </label>
+
+                  {!form.billingSameAsShipping && (
+                    <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <input
+                        type="text"
+                        name="billingName"
+                        required
+                        value={form.billingName}
+                        onChange={handleChange}
+                        placeholder="Billing Full Name *"
+                        aria-label="Billing Full Name"
+                        className="w-full rounded-xl border border-[#e6d1be] bg-white px-4 py-3 text-[13.5px] text-[#3a1216] placeholder:text-[#7f6062] focus:border-[#680912] focus:outline-none"
+                      />
+                      <input
+                        type="tel"
+                        name="billingPhone"
+                        required
+                        value={form.billingPhone}
+                        onChange={handleChange}
+                        placeholder="Billing Phone Number *"
+                        aria-label="Billing Phone Number"
+                        className="w-full rounded-xl border border-[#e6d1be] bg-white px-4 py-3 text-[13.5px] text-[#3a1216] placeholder:text-[#7f6062] focus:border-[#680912] focus:outline-none"
+                      />
+                      <input
+                        type="text"
+                        name="billingAddress"
+                        required
+                        value={form.billingAddress}
+                        onChange={handleChange}
+                        placeholder="Billing Street Address *"
+                        aria-label="Billing Street Address"
+                        className="w-full rounded-xl border border-[#e6d1be] bg-white px-4 py-3 text-[13.5px] text-[#3a1216] placeholder:text-[#7f6062] focus:border-[#680912] focus:outline-none sm:col-span-2"
+                      />
+                      <input
+                        type="text"
+                        name="billingCity"
+                        required
+                        value={form.billingCity}
+                        onChange={handleChange}
+                        placeholder="Billing City *"
+                        aria-label="Billing City"
+                        className="w-full rounded-xl border border-[#e6d1be] bg-white px-4 py-3 text-[13.5px] text-[#3a1216] placeholder:text-[#7f6062] focus:border-[#680912] focus:outline-none"
+                      />
+                      <div className="grid grid-cols-2 gap-3">
+                        <input
+                          type="text"
+                          name="billingState"
+                          required
+                          value={form.billingState}
+                          onChange={handleChange}
+                          placeholder="State *"
+                          aria-label="Billing State"
+                          className="w-full rounded-xl border border-[#e6d1be] bg-white px-3.5 py-3 text-[13.5px] text-[#3a1216] placeholder:text-[#7f6062] focus:border-[#680912] focus:outline-none"
+                        />
+                        <input
+                          type="text"
+                          name="billingPincode"
+                          required
+                          maxLength={6}
+                          value={form.billingPincode}
+                          onChange={handleChange}
+                          placeholder="PIN Code *"
+                          aria-label="Billing PIN Code"
+                          className="w-full rounded-xl border border-[#e6d1be] bg-white px-3.5 py-3 text-[13.5px] text-[#3a1216] placeholder:text-[#7f6062] focus:border-[#680912] focus:outline-none"
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* 2. Delivery Method Card */}

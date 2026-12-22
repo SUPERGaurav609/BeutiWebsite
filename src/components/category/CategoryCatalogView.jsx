@@ -1,27 +1,56 @@
 'use client'
 
 import { CATEGORIES, getCategoryBySlug, getProductsByCategory } from '@/data/catalog'
-import { ChevronRight, Heart, Search, ShoppingCart, SlidersHorizontal, Star } from 'lucide-react'
+import { ChevronRight, Heart, Search, ShoppingCart, SlidersHorizontal, Star, X } from 'lucide-react'
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { Suspense, useMemo, useState } from 'react'
 
-export default function CategoryCatalogView({ categorySlug }) {
+function CategoryCatalogContent({ categorySlug, initialQuery }) {
   const category = getCategoryBySlug(categorySlug)
   const rawProducts = getProductsByCategory(categorySlug)
 
-  const [searchTerm, setSearchTerm] = useState('')
+  const [searchTerm, setSearchTerm] = useState(initialQuery)
+  const [selectedSubCategory, setSelectedSubCategory] = useState('All')
+  const [priceRange, setPriceRange] = useState('all')
+  const [inStockOnly, setInStockOnly] = useState(false)
   const [sortBy, setSortBy] = useState('featured')
   const [wishlist, setWishlist] = useState({})
   const [addedIds, setAddedIds] = useState({})
 
+  const subCategoryOptions = useMemo(() => {
+    if (category?.subCategories) {
+      return ['All', ...category.subCategories]
+    }
+    const allSubs = Array.from(
+      new Set(rawProducts.map((p) => p.subCategory).filter(Boolean))
+    )
+    return ['All', ...allSubs]
+  }, [category, rawProducts])
+
   const filteredProducts = useMemo(() => {
     const q = searchTerm.trim().toLowerCase()
-    const list = rawProducts.filter(
-      (item) =>
+    const list = rawProducts.filter((item) => {
+      const matchesSearch =
         !q ||
         item.name.toLowerCase().includes(q) ||
-        item.highlight.toLowerCase().includes(q)
-    )
+        item.highlight.toLowerCase().includes(q) ||
+        item.categoryName.toLowerCase().includes(q) ||
+        (item.subCategory || '').toLowerCase().includes(q)
+
+      const matchesSub =
+        selectedSubCategory === 'All' || item.subCategory === selectedSubCategory
+
+      const matchesPrice =
+        priceRange === 'all' ||
+        (priceRange === 'under-800' && item.price < 800) ||
+        (priceRange === '800-1200' && item.price >= 800 && item.price <= 1200) ||
+        (priceRange === 'above-1200' && item.price > 1200)
+
+      const matchesStock = !inStockOnly || item.stock > 0
+
+      return matchesSearch && matchesSub && matchesPrice && matchesStock
+    })
 
     if (sortBy === 'price-asc') {
       return [...list].sort((a, b) => a.price - b.price)
@@ -33,18 +62,34 @@ export default function CategoryCatalogView({ categorySlug }) {
       return [...list].sort((a, b) => b.rating - a.rating)
     }
     return list
-  }, [rawProducts, searchTerm, sortBy])
+  }, [rawProducts, searchTerm, selectedSubCategory, priceRange, inStockOnly, sortBy])
 
   const handleToggleWishlist = (id) => {
     setWishlist((prev) => ({ ...prev, [id]: !prev[id] }))
   }
 
-  const handleAddToCart = (id) => {
-    setAddedIds((prev) => ({ ...prev, [id]: true }))
+  const handleAddToCart = (product) => {
+    if (product.stock <= 0) return
+    setAddedIds((prev) => ({ ...prev, [product.id]: true }))
     setTimeout(() => {
-      setAddedIds((prev) => ({ ...prev, [id]: false }))
+      setAddedIds((prev) => ({ ...prev, [product.id]: false }))
     }, 1400)
   }
+
+  const resetFilters = () => {
+    setSearchTerm('')
+    setSelectedSubCategory('All')
+    setPriceRange('all')
+    setInStockOnly(false)
+    setSortBy('featured')
+  }
+
+  const hasActiveFilters =
+    searchTerm.trim() !== '' ||
+    selectedSubCategory !== 'All' ||
+    priceRange !== 'all' ||
+    inStockOnly ||
+    sortBy !== 'featured'
 
   const title = category ? category.name : 'All Products'
   const tagline = category
@@ -69,7 +114,7 @@ export default function CategoryCatalogView({ categorySlug }) {
           className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#2c0207]/90 via-[#46040b]/75 to-[#2c0207]/60"
         />
 
-        <div className="relative mx-auto flex max-w-[1400px] flex-col justify-center px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+        <div className="relative mx-auto flex max-w-[1400px] flex-col justify-center px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
           {/* Breadcrumb */}
           <nav className="mb-3 flex items-center gap-1.5 text-[12.5px] text-[#e8c591]">
             <Link href="/" className="hover:underline">
@@ -88,10 +133,10 @@ export default function CategoryCatalogView({ categorySlug }) {
               <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-[#f2cc93]">
                 {tagline}
               </p>
-              <h1 className="mt-1.5 font-serif text-[34px] font-bold leading-tight text-white sm:text-[44px]">
+              <h1 className="mt-1.5 font-serif text-[32px] font-bold leading-tight text-white sm:text-[44px]">
                 {title}
               </h1>
-              <p className="mt-2.5 text-[14px] leading-relaxed text-white/85 sm:text-[15px]">
+              <p className="mt-2.5 text-[13.5px] leading-relaxed text-white/85 sm:text-[15px]">
                 {description}
               </p>
             </div>
@@ -103,18 +148,19 @@ export default function CategoryCatalogView({ categorySlug }) {
         </div>
       </section>
 
-      {/* Category Switcher Pills + Search & Sort */}
-      <section className="mx-auto max-w-[1400px] px-4 pt-8 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-center gap-2 border-b border-[#ead9c7] pb-5">
+      {/* Category Switcher Pills + Sub-Categories + Search & Filters */}
+      <section className="mx-auto max-w-[1400px] px-4 pt-7 sm:px-6 sm:pt-8 lg:px-8">
+        {/* Main Categories */}
+        <div className="flex flex-wrap items-center gap-2 border-b border-[#ead9c7] pb-4">
           <Link
-            href="/shop"
+            href="/products"
             className={`rounded-full px-4 py-1.5 text-[13px] font-medium transition ${
               !category
-                ? 'bg-[#680912] text-white'
+                ? 'bg-[#680912] text-white shadow-xs'
                 : 'border border-[#e5d0bc] bg-white text-[#4c0c12] hover:bg-[#fbe8d6]'
             }`}
           >
-            All Shop
+            All Products
           </Link>
           {CATEGORIES.map((cat) => {
             const active = cat.slug === categorySlug
@@ -134,35 +180,106 @@ export default function CategoryCatalogView({ categorySlug }) {
           })}
         </div>
 
-        {/* Search & Sort Bar */}
-        <div className="mt-5 flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
-          <div className="relative flex-1 sm:max-w-xs">
+        {/* Sub-Categories Filter Row */}
+        {subCategoryOptions.length > 1 && (
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <span className="mr-1 text-[12px] font-bold uppercase tracking-wider text-[#6f4b4d]">
+              Sub-Category:
+            </span>
+            {subCategoryOptions.map((sub) => {
+              const active = selectedSubCategory === sub
+              return (
+                <button
+                  key={sub}
+                  type="button"
+                  onClick={() => setSelectedSubCategory(sub)}
+                  className={`cursor-pointer rounded-full px-3.5 py-1 text-[12px] font-semibold transition ${
+                    active
+                      ? 'bg-[#4c0c12] text-[#f7d894] shadow-2xs'
+                      : 'border border-[#e5d0bc] bg-[#fffaf4] text-[#5c3c3e] hover:border-[#680912] hover:text-[#680912]'
+                  }`}
+                >
+                  {sub}
+                </button>
+              )
+            })}
+          </div>
+        )}
+
+        {/* Search, Price Range, In-Stock Toggle & Sort Bar */}
+        <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-[#ead9c7] bg-[#fffaf4] p-3.5 sm:p-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="relative flex-1 lg:max-w-sm">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7c0a16]" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder={`Search in ${title}...`}
-              className="w-full rounded-full border border-[#e5d0bc] bg-white py-2 pl-10 pr-4 text-[13px] text-[#3a1216] placeholder:text-[#8c6b6d] focus:border-[#680912] focus:outline-none"
+              className="w-full rounded-full border border-[#e5d0bc] bg-white py-2 pl-10 pr-9 text-[13px] text-[#3a1216] placeholder:text-[#8c6b6d] focus:border-[#680912] focus:outline-none"
             />
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => setSearchTerm('')}
+                aria-label="Clear search"
+                className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-[#8c6b6d] hover:text-[#680912]"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <SlidersHorizontal className="h-4 w-4 text-[#680912]" />
-            <label htmlFor="category-sort" className="text-[13px] font-medium text-[#5c3c3e]">
-              Sort by:
-            </label>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {/* Price Filter */}
             <select
-              id="category-sort"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className="rounded-full border border-[#e5d0bc] bg-white px-4 py-2 text-[13px] font-medium text-[#3f1417] focus:border-[#680912] focus:outline-none"
+              aria-label="Filter by price"
+              value={priceRange}
+              onChange={(e) => setPriceRange(e.target.value)}
+              className="rounded-full border border-[#e5d0bc] bg-white px-3.5 py-2 text-[12.5px] font-medium text-[#3f1417] focus:border-[#680912] focus:outline-none"
             >
-              <option value="featured">Featured</option>
-              <option value="rating">Top Rated</option>
-              <option value="price-asc">Price: Low to High</option>
-              <option value="price-desc">Price: High to Low</option>
+              <option value="all">All Prices</option>
+              <option value="under-800">Under ₹800</option>
+              <option value="800-1200">₹800 – ₹1,200</option>
+              <option value="above-1200">Above ₹1,200</option>
             </select>
+
+            {/* In Stock Only Toggle */}
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#e5d0bc] bg-white px-3.5 py-2 text-[12.5px] font-medium text-[#3f1417]">
+              <input
+                type="checkbox"
+                checked={inStockOnly}
+                onChange={(e) => setInStockOnly(e.target.checked)}
+                className="h-3.5 w-3.5 accent-[#680912]"
+              />
+              <span>In Stock Only</span>
+            </label>
+
+            {/* Sort By */}
+            <div className="flex items-center gap-2">
+              <SlidersHorizontal className="h-4 w-4 text-[#680912]" />
+              <select
+                id="category-sort"
+                aria-label="Sort products"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="rounded-full border border-[#e5d0bc] bg-white px-3.5 py-2 text-[12.5px] font-medium text-[#3f1417] focus:border-[#680912] focus:outline-none"
+              >
+                <option value="featured">Sort: Featured</option>
+                <option value="rating">Sort: Top Rated</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+              </select>
+            </div>
+
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="cursor-pointer rounded-full border border-[#680912]/30 bg-[#fbe8d6] px-3.5 py-2 text-[12px] font-semibold text-[#680912] transition hover:bg-[#680912] hover:text-white"
+              >
+                Clear Filters
+              </button>
+            )}
           </div>
         </div>
 
@@ -173,14 +290,25 @@ export default function CategoryCatalogView({ categorySlug }) {
               No matching products found
             </p>
             <p className="mt-1 text-sm text-[#6f4b4d]">
-              Try clearing your search filter or exploring another category.
+              Try clearing your search or filters to see all available products.
             </p>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="mt-4 cursor-pointer rounded-full bg-[#680912] px-5 py-2 text-[13px] font-semibold text-white transition hover:bg-[#4e060c]"
+              >
+                Reset All Filters
+              </button>
+            )}
           </div>
         ) : (
           <div className="mt-7 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 xl:gap-7">
             {filteredProducts.map((product) => {
               const isAdded = Boolean(addedIds[product.id])
               const isWishlisted = Boolean(wishlist[product.id])
+              const outOfStock = product.stock <= 0
+              const lowStock = product.stock > 0 && product.stock <= 5
               const discountPct = Math.round(
                 ((product.originalPrice - product.price) / product.originalPrice) * 100
               )
@@ -192,7 +320,11 @@ export default function CategoryCatalogView({ categorySlug }) {
                 >
                   {/* Product Image */}
                   <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[16px] bg-[#fbe8d6]">
-                    {product.badge ? (
+                    {outOfStock ? (
+                      <span className="absolute left-3 top-3 z-10 rounded-full bg-rose-700 px-3 py-1 text-[11px] font-semibold tracking-wide text-white shadow-sm">
+                        Out of Stock
+                      </span>
+                    ) : product.badge ? (
                       <span className="absolute left-3 top-3 z-10 rounded-full bg-[#680912] px-3 py-1 text-[11px] font-semibold tracking-wide text-white shadow-sm">
                         {product.badge}
                       </span>
@@ -218,7 +350,9 @@ export default function CategoryCatalogView({ categorySlug }) {
                       <img
                         src={product.image}
                         alt={product.name}
-                        className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                        className={`h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105 ${
+                          outOfStock ? 'opacity-65 grayscale-[30%]' : ''
+                        }`}
                       />
                     </Link>
                   </div>
@@ -226,7 +360,7 @@ export default function CategoryCatalogView({ categorySlug }) {
                   {/* Product Details */}
                   <div className="flex flex-1 flex-col items-center px-3 pb-2 pt-4 text-center">
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8e4b50]">
-                      {product.size} • {product.highlight}
+                      {product.subCategory} • {product.size}
                     </span>
 
                     <Link
@@ -242,7 +376,7 @@ export default function CategoryCatalogView({ categorySlug }) {
                       <span>({product.reviews})</span>
                     </div>
 
-                    <div className="mt-2.5 flex items-baseline justify-center gap-2">
+                    <div className="mt-2 flex items-baseline justify-center gap-2">
                       <span className="text-[17px] font-bold text-[#4c0c12]">
                         ₹{product.price.toLocaleString('en-IN')}
                       </span>
@@ -251,14 +385,31 @@ export default function CategoryCatalogView({ categorySlug }) {
                       </span>
                     </div>
 
+                    {lowStock && (
+                      <p className="mt-1 text-[11px] font-semibold text-amber-700">
+                        Only {product.stock} left in stock
+                      </p>
+                    )}
+
                     <div className="mt-auto w-full px-1 pt-4">
                       <button
                         type="button"
-                        onClick={() => handleAddToCart(product.id)}
-                        className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#680912] px-5 py-2.5 text-[13.5px] font-semibold text-white shadow-sm transition hover:bg-[#4e060c]"
+                        disabled={outOfStock}
+                        onClick={() => handleAddToCart(product)}
+                        className={`inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-[13.5px] font-semibold shadow-sm transition ${
+                          outOfStock
+                            ? 'cursor-not-allowed bg-[#e5d5c6] text-[#7a5456]'
+                            : 'cursor-pointer bg-[#680912] text-white hover:bg-[#4e060c]'
+                        }`}
                       >
                         <ShoppingCart className="h-4 w-4" strokeWidth={2} />
-                        <span>{isAdded ? 'Added to Cart' : 'Add to Cart'}</span>
+                        <span>
+                          {outOfStock
+                            ? 'Out of Stock'
+                            : isAdded
+                              ? 'Added to Cart'
+                              : 'Add to Cart'}
+                        </span>
                       </button>
                     </div>
                   </div>
@@ -269,5 +420,26 @@ export default function CategoryCatalogView({ categorySlug }) {
         )}
       </section>
     </main>
+  )
+}
+
+function CategoryCatalogInner({ categorySlug }) {
+  const searchParams = useSearchParams()
+  const initialQuery = searchParams.get('q') || ''
+
+  return (
+    <CategoryCatalogContent
+      key={initialQuery}
+      categorySlug={categorySlug}
+      initialQuery={initialQuery}
+    />
+  )
+}
+
+export default function CategoryCatalogView({ categorySlug }) {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#fdf6ef]" />}>
+      <CategoryCatalogInner categorySlug={categorySlug} />
+    </Suspense>
   )
 }

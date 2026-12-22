@@ -2,7 +2,7 @@
 
 import { ArrowRight, ChevronDown, Menu, Search, ShoppingCart, User, X } from 'lucide-react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useState } from 'react'
 import TopHeader from './TopHeader'
 
@@ -55,6 +55,7 @@ const NAV_ITEMS = [
 
 export default function Header() {
   const pathname = usePathname()
+  const router = useRouter()
   const [searchTerm, setSearchTerm] = useState('')
   const [mobileOpen, setMobileOpen] = useState(false)
   const [categoriesOpen, setCategoriesOpen] = useState(false)
@@ -62,6 +63,13 @@ export default function Header() {
 
   const handleSearch = (e) => {
     e.preventDefault()
+    const q = searchTerm.trim()
+    setMobileOpen(false)
+    if (q) {
+      router.push(`/products?q=${encodeURIComponent(q)}`)
+    } else {
+      router.push('/products')
+    }
   }
 
   return (
@@ -265,6 +273,18 @@ export default function Header() {
                 <X className="h-5 w-5" />
               </button>
             </div>
+
+            <form onSubmit={handleSearch} className="mt-4 flex items-center rounded-full border border-[#e5d5c6] bg-white px-3.5 py-2">
+              <Search className="h-4 w-4 shrink-0 text-[#7c0a16]" strokeWidth={1.85} />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search products..."
+                aria-label="Search products"
+                className="w-full bg-transparent px-2.5 text-xs text-[#2b1d1b] placeholder:text-[#8c7b74] focus:outline-none"
+              />
+            </form>
 
             <nav className="mt-4 flex-1 space-y-1.5 overflow-y-auto pr-1">
               {NAV_ITEMS.map((item) => {

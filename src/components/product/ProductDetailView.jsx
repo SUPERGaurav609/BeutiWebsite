@@ -26,6 +26,11 @@ export default function ProductDetailView({ product, relatedProducts }) {
   const [activeTab, setActiveTab] = useState('benefits')
   const [pincode, setPincode] = useState('')
   const [deliveryMessage, setDeliveryMessage] = useState('')
+  const [stockWarning, setStockWarning] = useState('')
+
+  const maxStock = typeof product.stock === 'number' ? product.stock : 10
+  const outOfStock = maxStock <= 0
+  const lowStock = maxStock > 0 && maxStock <= 5
 
   const variant = product.variants[selectedVariantIdx] || product.variants[0]
   const currentPrice = Math.round(product.price * variant.multiplier)
@@ -37,8 +42,28 @@ export default function ProductDetailView({ product, relatedProducts }) {
   )
 
   const handleAddToCart = () => {
+    if (outOfStock) {
+      setStockWarning('This product is currently out of stock.')
+      return
+    }
+    if (qty > maxStock) {
+      setQty(maxStock)
+      setStockWarning(`Only ${maxStock} units available in stock.`)
+      return
+    }
+    setStockWarning('')
     setAddedToCart(true)
     setTimeout(() => setAddedToCart(false), 1600)
+  }
+
+  const handleIncreaseQty = () => {
+    if (outOfStock) return
+    if (qty >= maxStock) {
+      setStockWarning(`Maximum available stock (${maxStock} units) reached.`)
+      return
+    }
+    setStockWarning('')
+    setQty((q) => q + 1)
   }
 
   const handleCheckPincode = (e) => {
@@ -145,9 +170,24 @@ export default function ProductDetailView({ product, relatedProducts }) {
                 <span className="rounded-full bg-[#fbe8d6] px-3 py-1 text-[11.5px] font-bold uppercase tracking-wider text-[#680912]">
                   {product.categoryName}
                 </span>
-                <span className="rounded-full bg-emerald-100 px-3 py-1 text-[11.5px] font-semibold text-emerald-800">
-                  In Stock
-                </span>
+                {product.subCategory && (
+                  <span className="rounded-full border border-[#e3cbb4] bg-white px-3 py-1 text-[11.5px] font-semibold text-[#5c3c3e]">
+                    {product.subCategory}
+                  </span>
+                )}
+                {outOfStock ? (
+                  <span className="rounded-full bg-rose-100 px-3 py-1 text-[11.5px] font-semibold text-rose-800">
+                    Out of Stock
+                  </span>
+                ) : lowStock ? (
+                  <span className="rounded-full bg-amber-100 px-3 py-1 text-[11.5px] font-semibold text-amber-800">
+                    Low Stock • Only {maxStock} left
+                  </span>
+                ) : (
+                  <span className="rounded-full bg-emerald-100 px-3 py-1 text-[11.5px] font-semibold text-emerald-800">
+                    In Stock ({maxStock} available)
+                  </span>
+                )}
               </div>
 
               <h1 className="mt-3 font-serif text-[30px] font-bold leading-tight text-[#4c0c12] sm:text-[36px]">
@@ -221,20 +261,25 @@ export default function ProductDetailView({ product, relatedProducts }) {
                 <div className="flex items-center rounded-full border border-[#e3cbb4] bg-white p-1">
                   <button
                     type="button"
-                    onClick={() => setQty((q) => Math.max(1, q - 1))}
+                    disabled={outOfStock || qty <= 1}
+                    onClick={() => {
+                      setStockWarning('')
+                      setQty((q) => Math.max(1, q - 1))
+                    }}
                     aria-label="Decrease quantity"
-                    className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#680912] hover:bg-[#fbe8d6]"
+                    className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#680912] hover:bg-[#fbe8d6] disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <Minus className="h-4 w-4" />
                   </button>
                   <span className="min-w-[34px] text-center text-[14px] font-bold text-[#3f1417]">
-                    {qty}
+                    {outOfStock ? 0 : qty}
                   </span>
                   <button
                     type="button"
-                    onClick={() => setQty((q) => q + 1)}
+                    disabled={outOfStock}
+                    onClick={handleIncreaseQty}
                     aria-label="Increase quantity"
-                    className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#680912] hover:bg-[#fbe8d6]"
+                    className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#680912] hover:bg-[#fbe8d6] disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <Plus className="h-4 w-4" />
                   </button>
@@ -242,10 +287,17 @@ export default function ProductDetailView({ product, relatedProducts }) {
 
                 <button
                   type="button"
+                  disabled={outOfStock}
                   onClick={handleAddToCart}
-                  className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#680912] px-6 py-3 text-[14px] font-semibold text-white shadow-md transition hover:bg-[#4e060c]"
+                  className={`inline-flex flex-1 items-center justify-center gap-2 rounded-full px-6 py-3 text-[14px] font-semibold shadow-md transition ${
+                    outOfStock
+                      ? 'cursor-not-allowed bg-[#e5d5c6] text-[#7a5456]'
+                      : 'cursor-pointer bg-[#680912] text-white hover:bg-[#4e060c]'
+                  }`}
                 >
-                  {addedToCart ? (
+                  {outOfStock ? (
+                    <span>Currently Out of Stock</span>
+                  ) : addedToCart ? (
                     <>
                       <Check className="h-4 w-4" />
                       <span>Added to Bag</span>
@@ -260,12 +312,25 @@ export default function ProductDetailView({ product, relatedProducts }) {
 
                 <Link
                   href="/checkout"
-                  className="inline-flex items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#f4cd84] via-[#e2ae58] to-[#cf933c] px-6 py-3 text-[14px] font-semibold text-[#33080c] shadow-sm transition hover:brightness-105"
+                  aria-disabled={outOfStock}
+                  onClick={(e) => {
+                    if (outOfStock) e.preventDefault()
+                  }}
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#f4cd84] via-[#e2ae58] to-[#cf933c] px-6 py-3 text-[14px] font-semibold text-[#33080c] shadow-sm transition ${
+                    outOfStock
+                      ? 'cursor-not-allowed opacity-50'
+                      : 'hover:brightness-105'
+                  }`}
                 >
                   <span>Buy Now</span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
+              {stockWarning && (
+                <p className="mt-2 text-[12.5px] font-semibold text-amber-800">
+                  {stockWarning}
+                </p>
+              )}
 
               {/* Delivery PIN Code Check */}
               <form

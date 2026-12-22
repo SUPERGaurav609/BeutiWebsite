@@ -7,7 +7,10 @@ import {
   CheckCircle2,
   ChevronRight,
   Download,
+  Eye,
+  EyeOff,
   Heart,
+  Lock,
   LogOut,
   Mail,
   MapPin,
@@ -196,6 +199,18 @@ export default function ProfileDashboard({ user, onUpdateUser, onLogout }) {
   const [addresses, setAddresses] = useState(INITIAL_ADDRESSES)
   const [wishlist, setWishlist] = useState(INITIAL_WISHLIST)
   const [addedCartId, setAddedCartId] = useState('')
+  const [passwordForm, setPasswordForm] = useState({
+    current: '',
+    next: '',
+    confirm: '',
+  })
+  const [showPwd, setShowPwd] = useState({
+    current: false,
+    next: false,
+    confirm: false,
+  })
+  const [passwordError, setPasswordError] = useState('')
+  const [passwordSaved, setPasswordSaved] = useState(false)
 
   const selectedOrder =
     SAMPLE_ORDERS.find((order) => order.id === selectedOrderId) || null
@@ -232,11 +247,28 @@ export default function ProfileDashboard({ user, onUpdateUser, onLogout }) {
     setWishlist((prev) => prev.filter((w) => w.id !== id))
   }
 
+  const handlePasswordChange = (e) => {
+    e.preventDefault()
+    setPasswordError('')
+    if (passwordForm.next.length < 6) {
+      setPasswordError('New password must be at least 6 characters long.')
+      return
+    }
+    if (passwordForm.next !== passwordForm.confirm) {
+      setPasswordError('New password and confirm password do not match.')
+      return
+    }
+    setPasswordForm({ current: '', next: '', confirm: '' })
+    setPasswordSaved(true)
+    setTimeout(() => setPasswordSaved(false), 2500)
+  }
+
   const TABS = [
     { id: 'orders', label: 'Order History', icon: Package },
     { id: 'profile', label: 'My Profile', icon: User },
     { id: 'addresses', label: 'Saved Addresses', icon: MapPin },
     { id: 'wishlist', label: 'Wishlist', icon: Heart },
+    { id: 'password', label: 'Change Password', icon: Lock },
   ]
 
   return (
@@ -955,6 +987,108 @@ export default function ProfileDashboard({ user, onUpdateUser, onLogout }) {
                       ))}
                     </div>
                   )}
+                </div>
+              )}
+
+              {/* TAB 5: CHANGE PASSWORD */}
+              {activeTab === 'password' && (
+                <div>
+                  <h2
+                    className="text-[36px] font-normal leading-none text-[#5e0710]"
+                    style={{
+                      fontFamily: '"Great Vibes", "Playfair Display", serif',
+                    }}
+                  >
+                    Change Password
+                  </h2>
+                  <p className="mt-1 text-[13px] text-[#5c3c3e]">
+                    Update your account password to keep your Outline Belle profile secure.
+                  </p>
+
+                  <form
+                    onSubmit={handlePasswordChange}
+                    className="mt-6 max-w-[460px] space-y-4"
+                  >
+                    {[
+                      {
+                        key: 'current',
+                        label: 'Current Password',
+                        placeholder: 'Enter current password',
+                      },
+                      {
+                        key: 'next',
+                        label: 'New Password',
+                        placeholder: 'Minimum 6 characters',
+                      },
+                      {
+                        key: 'confirm',
+                        label: 'Confirm New Password',
+                        placeholder: 'Re-enter new password',
+                      },
+                    ].map((field) => (
+                      <div key={field.key}>
+                        <label className="mb-1.5 block text-[12.5px] font-semibold text-[#4c0c12]">
+                          {field.label}
+                        </label>
+                        <div className="relative">
+                          <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#680912]" />
+                          <input
+                            type={showPwd[field.key] ? 'text' : 'password'}
+                            required
+                            value={passwordForm[field.key]}
+                            onChange={(e) => {
+                              setPasswordForm((p) => ({
+                                ...p,
+                                [field.key]: e.target.value,
+                              }))
+                              if (passwordError) setPasswordError('')
+                            }}
+                            placeholder={field.placeholder}
+                            className="w-full rounded-xl border border-[#e6d1be] bg-white py-2.5 pl-10 pr-10 text-[13.5px] text-[#3a1216] placeholder:text-[#8c6b6d] focus:border-[#680912] focus:outline-none"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setShowPwd((p) => ({
+                                ...p,
+                                [field.key]: !p[field.key],
+                              }))
+                            }
+                            aria-label={`Toggle ${field.label} visibility`}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-[#7a5456] hover:text-[#680912]"
+                          >
+                            {showPwd[field.key] ? (
+                              <EyeOff className="h-4 w-4" />
+                            ) : (
+                              <Eye className="h-4 w-4" />
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+
+                    {passwordError && (
+                      <p className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-[12.5px] font-medium text-rose-700">
+                        {passwordError}
+                      </p>
+                    )}
+
+                    {passwordSaved && (
+                      <p className="flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-[12.5px] font-semibold text-emerald-700">
+                        <Check className="h-4 w-4" />
+                        <span>Password updated successfully!</span>
+                      </p>
+                    )}
+
+                    <div className="pt-1">
+                      <button
+                        type="submit"
+                        className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#680912] px-6 py-2.5 text-[13.5px] font-semibold text-white shadow-sm transition hover:bg-[#4e060c]"
+                      >
+                        <span>Update Password</span>
+                      </button>
+                    </div>
+                  </form>
                 </div>
               )}
             </div>

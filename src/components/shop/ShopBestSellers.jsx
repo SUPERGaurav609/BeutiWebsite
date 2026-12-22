@@ -78,10 +78,10 @@ export default function ShopBestSellers() {
           </div>
 
           <Link
-            href="/collections"
+            href="/products"
             className="inline-flex items-center gap-1.5 rounded-full bg-[#680912] px-5 py-2 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#50060d] lg:absolute lg:right-0 lg:top-1/2 lg:-translate-y-1/2"
           >
-            <span>View All</span>
+            <span>View All Products</span>
             <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.2} />
           </Link>
         </div>

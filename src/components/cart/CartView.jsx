@@ -1,5 +1,6 @@
 'use client'
 
+import { getProductStock } from '@/data/catalog'
 import {
   ArrowRight,
   Check,
@@ -96,13 +97,23 @@ export default function CartView() {
   const [appliedCoupon, setAppliedCoupon] = useState('')
   const [couponError, setCouponError] = useState('')
   const [checkoutNote, setCheckoutNote] = useState('')
+  const [stockWarning, setStockWarning] = useState('')
 
   const updateQty = (id, delta) => {
+    const maxStock = getProductStock(id)
     setItems((prev) =>
-      prev
-        .map((item) =>
-          item.id === id ? { ...item, qty: Math.max(1, item.qty + delta) } : item
-        )
+      prev.map((item) => {
+        if (item.id !== id) return item
+        const nextQty = item.qty + delta
+        if (nextQty > maxStock) {
+          setStockWarning(
+            `Only ${maxStock} units of "${item.name}" are available in stock.`
+          )
+          return { ...item, qty: maxStock }
+        }
+        setStockWarning('')
+        return { ...item, qty: Math.max(1, nextQty) }
+      })
     )
     setCheckoutNote('')
   }
@@ -110,16 +121,30 @@ export default function CartView() {
   const removeItem = (id) => {
     setItems((prev) => prev.filter((item) => item.id !== id))
     setCheckoutNote('')
+    setStockWarning('')
   }
 
   const addRecommended = (product) => {
+    const maxStock = getProductStock(product.id)
+    if (maxStock <= 0) {
+      setStockWarning(`"${product.name}" is currently out of stock.`)
+      return
+    }
     setItems((prev) => {
       const existing = prev.find((i) => i.id === product.id)
       if (existing) {
+        if (existing.qty >= maxStock) {
+          setStockWarning(
+            `Only ${maxStock} units of "${product.name}" are available in stock.`
+          )
+          return prev
+        }
+        setStockWarning('')
         return prev.map((i) =>
           i.id === product.id ? { ...i, qty: i.qty + 1 } : i
         )
       }
+      setStockWarning('')
       return [...prev, { ...product, qty: 1 }]
     })
     setCheckoutNote('')
@@ -291,6 +316,11 @@ export default function CartView() {
             <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-12">
               {/* Left: Cart Items List */}
               <div className="space-y-4 lg:col-span-8">
+                {stockWarning && (
+                  <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-[12.5px] font-semibold text-amber-800">
+                    {stockWarning}
+                  </div>
+                )}
                 {items.map((item) => {
                   const savings = (item.originalPrice - item.price) * item.qty
                   return (

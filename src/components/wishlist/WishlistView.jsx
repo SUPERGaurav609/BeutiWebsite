@@ -1,86 +1,107 @@
 'use client'
 
+import { customerAuthApi, resolveMediaUrl } from '@/lib/api'
+import { addToCart } from '@/lib/cart'
+import { getCustomerToken, getParsedCustomer, updateStoredCustomer } from '@/lib/customerAuth'
+import { getGuestWishlist, normalizeWishlistItem, saveGuestWishlist } from '@/lib/wishlist'
 import {
   ArrowRight,
   Check,
   ChevronRight,
   Heart,
+  Loader2,
   ShoppingCart,
   Star,
   Trash2,
 } from 'lucide-react'
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
-
-const INITIAL_WISHLIST_ITEMS = [
-  {
-    id: 'sk-1',
-    name: 'Radiant Glow Serum',
-    category: 'Skincare',
-    size: '30 ml',
-    badge: 'Best Seller',
-    rating: 4.8,
-    reviews: '12k+ reviews',
-    price: 999,
-    originalPrice: 1499,
-    image: '/images/products/cat6.png',
-  },
-  {
-    id: 'sk-2',
-    name: 'Hydra Repair Cream',
-    category: 'Skincare',
-    size: '50 g',
-    badge: 'Featured',
-    rating: 4.7,
-    reviews: '10k+ reviews',
-    price: 1199,
-    originalPrice: 1699,
-    image: '/images/products/cat7.png',
-  },
-  {
-    id: 'fr-1',
-    name: 'Rouge Royale Eau De Parfum',
-    category: 'Fragrance',
-    size: '100 ml',
-    badge: 'Top Rated',
-    rating: 4.9,
-    reviews: '8.5k+ reviews',
-    price: 1899,
-    originalPrice: 2499,
-    image: '/images/products/cat4.png',
-  },
-  {
-    id: 'be-1',
-    name: 'Signature Pro Brush Set',
-    category: 'Beauty Essentials',
-    size: '5 Pieces',
-    badge: 'Best Seller',
-    rating: 4.8,
-    reviews: '7.4k+ reviews',
-    price: 1299,
-    originalPrice: 1799,
-    image: '/images/products/cat5.png',
-  },
-]
-
-const FILTER_CATEGORIES = ['All', 'Skincare', 'Fragrance', 'Beauty Essentials']
+import { useEffect, useMemo, useState } from 'react'
 
 export default function WishlistView() {
-  const [items, setItems] = useState(INITIAL_WISHLIST_ITEMS)
+  const [items, setItems] = useState([])
+  const [loading, setLoading] = useState(true)
   const [activeCategory, setActiveCategory] = useState('All')
   const [addedIds, setAddedIds] = useState({})
   const [movedAll, setMovedAll] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    const token = getCustomerToken()
+
+    if (token) {
+      const cached = getParsedCustomer()
+      if (Array.isArray(cached?.wishlist)) {
+        Promise.resolve().then(() => {
+          if (active) {
+            setItems(cached.wishlist.map(normalizeWishlistItem).filter(Boolean))
+          }
+        })
+      }
+
+      customerAuthApi
+        .getProfile(token)
+        .then((res) => {
+          if (!active) return
+          const cust = res?.data?.customer
+          if (cust) {
+            updateStoredCustomer(cust)
+            const list = Array.isArray(cust.wishlist) ? cust.wishlist : []
+            setItems(list.map(normalizeWishlistItem).filter(Boolean))
+          }
+        })
+        .catch(() => {
+          if (active) {
+            setItems(getGuestWishlist().map(normalizeWishlistItem).filter(Boolean))
+          }
+        })
+        .finally(() => {
+          if (active) setLoading(false)
+        })
+    } else {
+      Promise.resolve().then(() => {
+        if (!active) return
+        setItems(getGuestWishlist().map(normalizeWishlistItem).filter(Boolean))
+        setLoading(false)
+      })
+    }
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const filterCategories = useMemo(() => {
+    const cats = Array.from(
+      new Set(items.map((item) => item.category).filter(Boolean))
+    )
+    return ['All', ...cats]
+  }, [items])
 
   const filteredItems = useMemo(() => {
     if (activeCategory === 'All') return items
     return items.filter((item) => item.category === activeCategory)
   }, [items, activeCategory])
 
-  const handleRemove = (id) => {
+  const handleRemove = async (id) => {
     setItems((prev) => prev.filter((item) => item.id !== id))
+    const token = getCustomerToken()
+    if (token) {
+      try {
+        const res = await customerAuthApi.removeWishlistItem(id, token)
+        if (res?.data?.customer) {
+          updateStoredCustomer(res.data.customer)
+        }
+      } catch {
+        // ignore network error after optimistic update
+      }
+    } else {
+      saveGuestWishlist(getGuestWishlist().filter((item) => String(item.id || item.productId) !== String(id)))
+    }
   }
 
   const handleMoveToCart = (id) => {
+    const product = items.find((item) => item.id === id)
+    if (product) addToCart(product, 1)
     setAddedIds((prev) => ({ ...prev, [id]: true }))
     setTimeout(() => {
       setAddedIds((prev) => ({ ...prev, [id]: false }))
@@ -90,6 +111,7 @@ export default function WishlistView() {
   const handleMoveAllToCart = () => {
     const next = {}
     items.forEach((i) => {
+      addToCart(i, 1)
       next[i.id] = true
     })
     setAddedIds(next)
@@ -156,7 +178,7 @@ export default function WishlistView() {
             <div className="mb-7 flex flex-col items-stretch justify-between gap-4 rounded-2xl border border-[#e7cbb0] bg-[#fffaf4]/92 px-5 py-3.5 shadow-xs backdrop-blur-xs sm:flex-row sm:items-center">
               {/* Category Filter Pills */}
               <div className="flex flex-wrap items-center gap-2">
-                {FILTER_CATEGORIES.map((cat) => {
+                {filterCategories.map((cat) => {
                   const active = activeCategory === cat
                   return (
                     <button
@@ -195,7 +217,14 @@ export default function WishlistView() {
             </div>
           )}
 
-          {filteredItems.length === 0 ? (
+          {loading ? (
+            <div className="mx-auto max-w-[540px] rounded-[24px] border border-[#e7cbb0] bg-[#fffaf4]/95 px-8 py-14 text-center shadow-[0_14px_36px_rgba(94,7,16,0.08)]">
+              <Loader2 className="mx-auto h-8 w-8 animate-spin text-[#680912]" />
+              <p className="mt-3 text-sm font-medium text-[#5c3c3e]">
+                Loading your wishlist...
+              </p>
+            </div>
+          ) : filteredItems.length === 0 ? (
             /* Empty Wishlist State */
             <div className="mx-auto max-w-[540px] rounded-[24px] border border-[#e7cbb0] bg-[#fffaf4]/95 px-8 py-14 text-center shadow-[0_14px_36px_rgba(94,7,16,0.08)]">
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#fbe8d6] text-[#680912]">
@@ -249,7 +278,7 @@ export default function WishlistView() {
 
                       <Link href={`/product/${product.id}`} className="block h-full w-full">
                         <img
-                          src={product.image}
+                          src={resolveMediaUrl(product.image)}
                           alt={product.name}
                           className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                         />

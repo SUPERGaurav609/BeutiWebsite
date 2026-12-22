@@ -1,49 +1,12 @@
 'use client'
 
+import { resolveMediaUrl, storeApi } from '@/lib/api'
+import { useCart } from '@/lib/cart'
 import { ArrowRight, ChevronDown, Menu, Search, ShoppingCart, User, X } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import TopHeader from './TopHeader'
-
-const CATEGORY_CARDS = [
-  {
-    title: 'Skincare',
-    subtitle: 'Serums, Creams & Sunscreens',
-    href: '/skincare',
-    image: '/images/products/cat1.png',
-  },
-  {
-    title: 'Haircare',
-    subtitle: 'Shampoos, Conditioners & Oils',
-    href: '/haircare',
-    image: '/images/products/cat2.png',
-  },
-  {
-    title: 'Body Care',
-    subtitle: 'Lotions, Scrubs & Body Wash',
-    href: '/body-care',
-    image: '/images/products/cat3.png',
-  },
-  {
-    title: 'Fragrance',
-    subtitle: 'Eau De Parfum & Body Mists',
-    href: '/fragrance',
-    image: '/images/products/cat4.png',
-  },
-  {
-    title: 'Beauty Essentials',
-    subtitle: 'Brushes, Compacts & Makeup',
-    href: '/beauty',
-    image: '/images/products/cat5.png',
-  },
-  {
-    title: 'Collections',
-    subtitle: 'Luxury Gift Sets & Combos',
-    href: '/collections',
-    image: '/images/products/cat6.png',
-  },
-]
 
 const NAV_ITEMS = [
   { label: 'Home', href: '/' },
@@ -56,10 +19,32 @@ const NAV_ITEMS = [
 export default function Header() {
   const pathname = usePathname()
   const router = useRouter()
+  const { totalCount } = useCart()
   const [searchTerm, setSearchTerm] = useState('')
   const [mobileOpen, setMobileOpen] = useState(false)
   const [categoriesOpen, setCategoriesOpen] = useState(false)
   const [mobileCategoriesOpen, setMobileCategoriesOpen] = useState(true)
+  const [categories, setCategories] = useState([])
+  const [categoriesLoading, setCategoriesLoading] = useState(true)
+
+  useEffect(() => {
+    let active = true
+    storeApi
+      .getCategories()
+      .then((res) => {
+        if (!active) return
+        setCategories(Array.isArray(res?.data) ? res.data : [])
+      })
+      .catch(() => {
+        if (active) setCategories([])
+      })
+      .finally(() => {
+        if (active) setCategoriesLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [])
 
   const handleSearch = (e) => {
     e.preventDefault()
@@ -103,7 +88,8 @@ export default function Header() {
             {NAV_ITEMS.map((item) => {
               const isActive =
                 item.hasMegaMenu
-                  ? ['/skincare', '/haircare', '/beauty', '/collections', '/makeup'].includes(pathname)
+                  ? pathname.startsWith('/category/') ||
+                    ['/skincare', '/haircare', '/beauty', '/collections', '/makeup', '/body-care', '/fragrance'].includes(pathname)
                   : pathname === item.href
 
               if (item.hasMegaMenu) {
@@ -155,32 +141,60 @@ export default function Header() {
                             </Link>
                           </div>
 
-                          <div className="grid grid-cols-3 gap-3">
-                            {CATEGORY_CARDS.map((cat) => (
-                              <Link
-                                key={cat.title}
-                                href={cat.href}
-                                onClick={() => setCategoriesOpen(false)}
-                                className="group flex items-center gap-3 rounded-xl border border-[#f2decb] bg-[#fdf6ef] p-2 transition hover:border-[#d9ad87] hover:bg-[#fbe8d6] hover:shadow-xs"
-                              >
-                                <div className="h-14 w-16 shrink-0 overflow-hidden rounded-lg bg-[#f6dec8]">
-                                  <img
-                                    src={cat.image}
-                                    alt={cat.title}
-                                    className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
-                                  />
+                          {categoriesLoading ? (
+                            <div className="grid grid-cols-3 gap-3">
+                              {Array.from({ length: 6 }).map((_, idx) => (
+                                <div
+                                  key={idx}
+                                  className="flex items-center gap-3 rounded-xl border border-[#f2decb] bg-[#fdf6ef] p-2"
+                                >
+                                  <div className="h-14 w-16 shrink-0 animate-pulse rounded-lg bg-[#efe2d4]" />
+                                  <div className="min-w-0 flex-1 space-y-2">
+                                    <div className="h-3.5 w-24 animate-pulse rounded bg-[#efe2d4]" />
+                                    <div className="h-2.5 w-32 animate-pulse rounded bg-[#f4e8dc]" />
+                                  </div>
                                 </div>
-                                <div className="min-w-0 flex-1">
-                                  <p className="truncate text-[13.5px] font-semibold text-[#3f1417] group-hover:text-[#680912]">
-                                    {cat.title}
-                                  </p>
-                                  <p className="mt-0.5 line-clamp-1 text-[11px] text-[#755355]">
-                                    {cat.subtitle}
-                                  </p>
-                                </div>
-                              </Link>
-                            ))}
-                          </div>
+                              ))}
+                            </div>
+                          ) : categories.length === 0 ? (
+                            <p className="py-6 text-center text-xs text-[#7a5456]">
+                              No categories available yet.
+                            </p>
+                          ) : (
+                            <div className="grid max-h-[360px] grid-cols-3 gap-3 overflow-y-auto pr-1">
+                              {categories.map((cat) => {
+                                const subtitle =
+                                  cat.subCategories?.length > 0
+                                    ? cat.subCategories.join(', ')
+                                    : cat.description || `${cat.productCount || 0} Luxury Products`
+
+                                return (
+                                  <Link
+                                    key={cat._id || cat.slug}
+                                    href={`/category/${cat.slug}`}
+                                    onClick={() => setCategoriesOpen(false)}
+                                    className="group flex items-center gap-3 rounded-xl border border-[#f2decb] bg-[#fdf6ef] p-2 transition hover:border-[#d9ad87] hover:bg-[#fbe8d6] hover:shadow-xs"
+                                  >
+                                    <div className="h-14 w-16 shrink-0 overflow-hidden rounded-lg bg-[#f6dec8]">
+                                      <img
+                                        src={resolveMediaUrl(cat.image || '/images/products/cat1.png')}
+                                        alt={cat.name}
+                                        className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
+                                      />
+                                    </div>
+                                    <div className="min-w-0 flex-1">
+                                      <p className="truncate text-[13.5px] font-semibold text-[#3f1417] group-hover:text-[#680912]">
+                                        {cat.name}
+                                      </p>
+                                      <p className="mt-0.5 line-clamp-1 text-[11px] text-[#755355]">
+                                        {subtitle}
+                                      </p>
+                                    </div>
+                                  </Link>
+                                )
+                              })}
+                            </div>
+                          )}
                         </div>
                       </div>
                     )}
@@ -243,7 +257,7 @@ export default function Header() {
             >
               <ShoppingCart className="h-5 w-5" strokeWidth={1.75} />
               <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#7c0a16] px-1 text-[10px] font-bold text-white">
-                0
+                {totalCount}
               </span>
             </Link>
           </div>
@@ -306,23 +320,35 @@ export default function Header() {
 
                       {mobileCategoriesOpen && (
                         <div className="grid grid-cols-2 gap-2 pl-1">
-                          {CATEGORY_CARDS.map((cat) => (
-                            <Link
-                              key={cat.title}
-                              href={cat.href}
-                              onClick={() => setMobileOpen(false)}
-                              className="flex flex-col overflow-hidden rounded-xl border border-[#f2decb] bg-[#fffaf4] p-1.5"
-                            >
-                              <img
-                                src={cat.image}
-                                alt={cat.title}
-                                className="h-16 w-full rounded-lg object-cover"
-                              />
-                              <span className="mt-1.5 text-center text-[11.5px] font-semibold text-[#3f1417]">
-                                {cat.title}
-                              </span>
-                            </Link>
-                          ))}
+                          {categoriesLoading ? (
+                            Array.from({ length: 4 }).map((_, idx) => (
+                              <div
+                                key={idx}
+                                className="flex flex-col overflow-hidden rounded-xl border border-[#f2decb] bg-[#fffaf4] p-1.5"
+                              >
+                                <div className="h-16 w-full animate-pulse rounded-lg bg-[#efe2d4]" />
+                                <div className="mx-auto mt-1.5 h-3 w-16 animate-pulse rounded bg-[#efe2d4]" />
+                              </div>
+                            ))
+                          ) : (
+                            categories.map((cat) => (
+                              <Link
+                                key={cat._id || cat.slug}
+                                href={`/category/${cat.slug}`}
+                                onClick={() => setMobileOpen(false)}
+                                className="flex flex-col overflow-hidden rounded-xl border border-[#f2decb] bg-[#fffaf4] p-1.5"
+                              >
+                                <img
+                                  src={resolveMediaUrl(cat.image || '/images/products/cat1.png')}
+                                  alt={cat.name}
+                                  className="h-16 w-full rounded-lg object-cover"
+                                />
+                                <span className="mt-1.5 truncate text-center text-[11.5px] font-semibold text-[#3f1417]">
+                                  {cat.name}
+                                </span>
+                              </Link>
+                            ))
+                          )}
                         </div>
                       )}
                     </div>

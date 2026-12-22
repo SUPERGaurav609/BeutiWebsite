@@ -1,8 +1,10 @@
 'use client'
 
+import { storeApi } from '@/lib/api'
 import {
   ArrowRight,
   Clock,
+  Loader2,
   Mail,
   MapPin,
   MessageSquare,
@@ -21,19 +23,31 @@ export default function ContactFormSection() {
     subject: '',
     message: '',
   })
-  const [submitted, setSubmitted] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [errorMsg, setErrorMsg] = useState('')
+  const [ticketId, setTicketId] = useState('')
 
   const handleChange = (e) => {
     const { name, value } = e.target
     setForm((prev) => ({ ...prev, [name]: value }))
-    if (submitted) setSubmitted(false)
+    if (ticketId) setTicketId('')
+    if (errorMsg) setErrorMsg('')
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     if (!form.name.trim() || !form.email.trim() || !form.message.trim()) return
-    setSubmitted(true)
-    setForm({ name: '', email: '', phone: '', subject: '', message: '' })
+    setSubmitting(true)
+    setErrorMsg('')
+    try {
+      const res = await storeApi.submitEnquiry(form)
+      setTicketId(res?.data?.ticketId || 'Submitted')
+      setForm({ name: '', email: '', phone: '', subject: '', message: '' })
+    } catch (err) {
+      setErrorMsg(err?.message || 'Unable to send your message. Please try again.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -234,16 +248,33 @@ export default function ContactFormSection() {
               {/* Submit Button */}
               <button
                 type="submit"
-                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#680912] px-6 py-3.5 text-[14px] font-semibold text-white shadow-md transition hover:bg-[#4e060c]"
+                disabled={submitting}
+                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#680912] px-6 py-3.5 text-[14px] font-semibold text-white shadow-md transition hover:bg-[#4e060c] disabled:cursor-not-allowed disabled:opacity-65"
               >
-                <Send className="h-4 w-4" strokeWidth={2} />
-                <span>Send Message</span>
-                <ArrowRight className="h-4 w-4" strokeWidth={2.2} />
+                {submitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Sending Message...</span>
+                  </>
+                ) : (
+                  <>
+                    <Send className="h-4 w-4" strokeWidth={2} />
+                    <span>Send Message</span>
+                    <ArrowRight className="h-4 w-4" strokeWidth={2.2} />
+                  </>
+                )}
               </button>
 
-              {submitted && (
-                <p className="text-center text-[13px] font-semibold text-[#680912]">
-                  Thank you for reaching out! Our team will reply within 24 hours.
+              {errorMsg && (
+                <p className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-center text-[13px] font-semibold text-rose-700">
+                  {errorMsg}
+                </p>
+              )}
+
+              {ticketId && (
+                <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-center text-[13px] font-semibold text-emerald-800">
+                  Thank you for reaching out! Your enquiry reference is{' '}
+                  <strong>{ticketId}</strong>. Our team will reply within 24 hours.
                 </p>
               )}
             </form>

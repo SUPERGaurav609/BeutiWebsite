@@ -1,35 +1,37 @@
+'use client'
+
+import { resolveMediaUrl, storeApi } from '@/lib/api'
 import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
-
-const SHOP_CATEGORIES = [
-  {
-    title: 'Skincare',
-    href: '/skincare',
-    image: '/images/products/cat1.png',
-  },
-  {
-    title: 'Haircare',
-    href: '/haircare',
-    image: '/images/products/cat2.png',
-  },
-  {
-    title: 'Body Care',
-    href: '/body-care',
-    image: '/images/products/cat3.png',
-  },
-  {
-    title: 'Fragrance',
-    href: '/fragrance',
-    image: '/images/products/cat4.png',
-  },
-  {
-    title: 'Beauty Essentials',
-    href: '/beauty',
-    image: '/images/products/cat5.png',
-  },
-]
+import { useEffect, useState } from 'react'
 
 export default function ShopCategoryGrid() {
+  const [categories, setCategories] = useState([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    let active = true
+    storeApi
+      .getCategories()
+      .then((res) => {
+        if (!active) return
+        const list = Array.isArray(res?.data) ? res.data : []
+        setCategories(list)
+      })
+      .catch(() => {
+        if (active) setCategories([])
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const trackItems =
+    categories.length > 1 ? [...categories, ...categories] : categories
+
   return (
     <section className="w-full bg-[#fdf6ef] pb-12 pt-4 sm:pb-14 sm:pt-6">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
@@ -49,33 +51,56 @@ export default function ShopCategoryGrid() {
           </p>
         </div>
 
-        {/* 5 Category Cards */}
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-5">
-          {SHOP_CATEGORIES.map((category) => (
-            <Link
-              key={category.title}
-              href={category.href}
-              className="group flex flex-col overflow-hidden rounded-[18px] border border-[#f2d6be] bg-[#fbe8d6] shadow-[0_8px_24px_rgba(94,7,16,0.06)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_14px_32px_rgba(94,7,16,0.12)]"
+        {/* Single-Row Smooth Auto-Scroll Category Strip */}
+        {loading ? (
+          <div className="flex gap-5 overflow-hidden">
+            {Array.from({ length: 5 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="aspect-[4/3] w-[220px] shrink-0 animate-pulse rounded-[18px] border border-[#f2d6be] bg-[#fbe8d6] sm:w-[250px]"
+              />
+            ))}
+          </div>
+        ) : categories.length === 0 ? (
+          <div className="rounded-2xl border border-[#f2d6be] bg-[#fbe8d6]/60 p-8 text-center text-sm text-[#5e3838]">
+            No categories available yet.
+          </div>
+        ) : (
+          <div className="category-marquee-wrap relative overflow-hidden py-1">
+            <div
+              className={
+                categories.length > 1
+                  ? 'animate-category-marquee gap-5'
+                  : 'flex justify-center gap-5'
+              }
             >
-              <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#f8e1ce]">
-                <img
-                  src={category.image}
-                  alt={category.title}
-                  className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
-                />
-              </div>
+              {trackItems.map((category, idx) => (
+                <Link
+                  key={`${category._id || category.slug}-${idx}`}
+                  href={`/category/${category.slug}`}
+                  className="group flex w-[220px] shrink-0 flex-col overflow-hidden rounded-[18px] border border-[#f2d6be] bg-[#fbe8d6] shadow-[0_8px_24px_rgba(94,7,16,0.06)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_14px_32px_rgba(94,7,16,0.12)] sm:w-[250px] lg:w-[260px]"
+                >
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#f8e1ce]">
+                    <img
+                      src={resolveMediaUrl(category.image || '/images/products/cat1.png')}
+                      alt={category.name}
+                      className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </div>
 
-              <div className="flex items-center justify-center gap-3 bg-[#f9e1cb] px-4 py-3.5">
-                <span className="text-[15.5px] font-semibold text-[#3f1417] sm:text-[16px]">
-                  {category.title}
-                </span>
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#680912] text-white transition-transform duration-300 group-hover:translate-x-0.5">
-                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.3} />
-                </span>
-              </div>
-            </Link>
-          ))}
-        </div>
+                  <div className="flex items-center justify-center gap-3 bg-[#f9e1cb] px-4 py-3.5">
+                    <span className="truncate text-[15px] font-semibold text-[#3f1417] sm:text-[16px]">
+                      {category.name}
+                    </span>
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#680912] text-white transition-transform duration-300 group-hover:translate-x-0.5">
+                      <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.3} />
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </section>
   )

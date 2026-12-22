@@ -1,10 +1,13 @@
 'use client'
 
-import { getProductStock } from '@/data/catalog'
+import { resolveMediaUrl, storeApi } from '@/lib/api'
+import { useCart } from '@/lib/cart'
+import { normalizeStoreProduct } from '@/lib/productMapper'
 import {
   ArrowRight,
   Check,
   ChevronRight,
+  Loader2,
   Minus,
   Plus,
   ShieldCheck,
@@ -13,177 +16,127 @@ import {
   Tag,
   Trash2,
   Truck,
+  X,
 } from 'lucide-react'
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
-const INITIAL_CART_ITEMS = [
-  {
-    id: 'sk-1',
-    name: 'Radiant Glow Serum',
-    category: 'Skincare',
-    size: '30 ml',
-    price: 999,
-    originalPrice: 1499,
-    qty: 1,
-    image: '/images/products/cat6.png',
-  },
-  {
-    id: 'sk-2',
-    name: 'Hydra Repair Cream',
-    category: 'Skincare',
-    size: '50 g',
-    price: 1199,
-    originalPrice: 1699,
-    qty: 1,
-    image: '/images/products/cat7.png',
-  },
-  {
-    id: 'bc-1',
-    name: 'Silky Smooth Lotion',
-    category: 'Body Care',
-    size: '200 ml',
-    price: 799,
-    originalPrice: 1099,
-    qty: 1,
-    image: '/images/products/cat3.png',
-  },
-]
-
-const RECOMMENDED_ADDONS = [
-  {
-    id: 'sk-3',
-    name: 'Age Defy Toner',
-    category: 'Skincare',
-    size: '150 ml',
-    price: 899,
-    originalPrice: 1299,
-    image: '/images/products/cat8.png',
-  },
-  {
-    id: 'fr-1',
-    name: 'Rouge Royale Eau De Parfum',
-    category: 'Fragrance',
-    size: '100 ml',
-    price: 1899,
-    originalPrice: 2499,
-    image: '/images/products/cat4.png',
-  },
-  {
-    id: 'be-1',
-    name: 'Signature Pro Brush Set',
-    category: 'Beauty Essentials',
-    size: '5 Pieces',
-    price: 1299,
-    originalPrice: 1799,
-    image: '/images/products/cat5.png',
-  },
-  {
-    id: 'hc-1',
-    name: 'Hair Strength Shampoo',
-    category: 'Haircare',
-    size: '250 ml',
-    price: 599,
-    originalPrice: 799,
-    image: '/images/products/cat2.png',
-  },
-]
-
-const FREE_SHIPPING_THRESHOLD = 999
+function computeCouponDiscount(coupon, subtotal) {
+  if (!coupon || subtotal <= 0) return 0
+  const text = String(coupon.discountText || '').trim()
+  const match = text.match(/(\d+(?:\.\d+)?)/)
+  if (!match) return Math.min(subtotal, Number(coupon.discountAmount) || 0)
+  const val = Number(match[1])
+  if (!Number.isFinite(val) || val <= 0) return 0
+  if (text.includes('%')) return Math.min(subtotal, Math.round((subtotal * val) / 100))
+  return Math.min(subtotal, Math.round(val))
+}
 
 export default function CartView() {
-  const [items, setItems] = useState(INITIAL_CART_ITEMS)
+  const {
+    items,
+    hydrated,
+    subtotal,
+    mrpTotal,
+    shippingTotal,
+    totalCount,
+    appliedCoupon,
+    addItem,
+    updateQty: updateCartItemQty,
+    removeItem: removeCartItem,
+    setCoupon,
+  } = useCart()
+
+  const [recommended, setRecommended] = useState([])
+  const [availableCoupons, setAvailableCoupons] = useState([])
   const [couponInput, setCouponInput] = useState('')
-  const [appliedCoupon, setAppliedCoupon] = useState('')
   const [couponError, setCouponError] = useState('')
+  const [couponLoading, setCouponLoading] = useState(false)
   const [checkoutNote, setCheckoutNote] = useState('')
   const [stockWarning, setStockWarning] = useState('')
 
+  useEffect(() => {
+    let active = true
+    Promise.all([
+      storeApi.getProducts({ bestSeller: true, limit: 4 }).catch(() => ({ data: [] })),
+      storeApi.getCoupons().catch(() => ({ data: [] })),
+    ]).then(([prodRes, couponRes]) => {
+      if (!active) return
+      const list = Array.isArray(prodRes?.data) ? prodRes.data : []
+      setRecommended(list.map(normalizeStoreProduct).filter(Boolean).slice(0, 4))
+      setAvailableCoupons(Array.isArray(couponRes?.data) ? couponRes.data : [])
+    })
+    return () => {
+      active = false
+    }
+  }, [])
+
   const updateQty = (id, delta) => {
-    const maxStock = getProductStock(id)
-    setItems((prev) =>
-      prev.map((item) => {
-        if (item.id !== id) return item
-        const nextQty = item.qty + delta
-        if (nextQty > maxStock) {
-          setStockWarning(
-            `Only ${maxStock} units of "${item.name}" are available in stock.`
-          )
-          return { ...item, qty: maxStock }
-        }
-        setStockWarning('')
-        return { ...item, qty: Math.max(1, nextQty) }
-      })
-    )
+    const target = items.find((item) => item.id === id)
+    if (!target) return
+    const maxStock = typeof target.stock === 'number' ? target.stock : 99
+    const nextQty = target.qty + delta
+    if (nextQty > maxStock) {
+      setStockWarning(
+        `Only ${maxStock} units of "${target.name}" are available in stock.`
+      )
+      updateCartItemQty(id, maxStock)
+      return
+    }
+    setStockWarning('')
+    updateCartItemQty(id, Math.max(1, nextQty))
     setCheckoutNote('')
   }
 
   const removeItem = (id) => {
-    setItems((prev) => prev.filter((item) => item.id !== id))
+    removeCartItem(id)
     setCheckoutNote('')
     setStockWarning('')
   }
 
   const addRecommended = (product) => {
-    const maxStock = getProductStock(product.id)
-    if (maxStock <= 0) {
-      setStockWarning(`"${product.name}" is currently out of stock.`)
+    const result = addItem(product, 1)
+    if (!result.ok) {
+      setStockWarning(result.message || `"${product.name}" is currently out of stock.`)
       return
     }
-    setItems((prev) => {
-      const existing = prev.find((i) => i.id === product.id)
-      if (existing) {
-        if (existing.qty >= maxStock) {
-          setStockWarning(
-            `Only ${maxStock} units of "${product.name}" are available in stock.`
-          )
-          return prev
-        }
-        setStockWarning('')
-        return prev.map((i) =>
-          i.id === product.id ? { ...i, qty: i.qty + 1 } : i
-        )
-      }
+    if (result.capped) {
+      setStockWarning(
+        `Only ${result.maxStock} units of "${product.name}" are available in stock.`
+      )
+    } else {
       setStockWarning('')
-      return [...prev, { ...product, qty: 1 }]
-    })
+    }
     setCheckoutNote('')
   }
 
-  const handleApplyCoupon = (e) => {
-    e.preventDefault()
-    const code = couponInput.trim().toUpperCase()
+  const applyCouponByCode = async (rawCode) => {
+    const code = String(rawCode || '').trim().toUpperCase()
     if (!code) return
-    if (code === 'BELLE10') {
-      setAppliedCoupon('BELLE10')
-      setCouponError('')
-    } else {
-      setCouponError('Invalid code. Try BELLE10 for 10% OFF.')
+    setCouponError('')
+    setCouponLoading(true)
+    try {
+      const res = await storeApi.validateCoupon(code, subtotal)
+      setCoupon(res?.data || { code, discountText: '', discountAmount: 0 })
+      setCouponInput('')
+    } catch (err) {
+      setCouponError(err.message || 'Invalid or expired coupon code.')
+    } finally {
+      setCouponLoading(false)
     }
   }
 
+  const handleApplyCoupon = async (e) => {
+    e.preventDefault()
+    await applyCouponByCode(couponInput)
+  }
+
   const summary = useMemo(() => {
-    const subtotal = items.reduce((sum, item) => sum + item.price * item.qty, 0)
-    const mrpTotal = items.reduce(
-      (sum, item) => sum + item.originalPrice * item.qty,
-      0
-    )
-    const productSavings = mrpTotal - subtotal
-    const couponDiscount =
-      appliedCoupon === 'BELLE10' ? Math.round(subtotal * 0.1) : 0
-    const afterDiscount = subtotal - couponDiscount
-    const shipping =
-      items.length === 0 || afterDiscount >= FREE_SHIPPING_THRESHOLD ? 0 : 79
+    const productSavings = Math.max(0, mrpTotal - subtotal)
+    const couponDiscount = computeCouponDiscount(appliedCoupon, subtotal)
+    const afterDiscount = Math.max(0, subtotal - couponDiscount)
+    const shipping = items.length === 0 ? 0 : shippingTotal
     const total = afterDiscount + shipping
-    const totalCount = items.reduce((sum, item) => sum + item.qty, 0)
-    const remainingForFreeShipping = Math.max(
-      0,
-      FREE_SHIPPING_THRESHOLD - afterDiscount
-    )
-    const progressPct = Math.min(
-      100,
-      Math.round((afterDiscount / FREE_SHIPPING_THRESHOLD) * 100)
-    )
 
     return {
       subtotal,
@@ -192,10 +145,8 @@ export default function CartView() {
       shipping,
       total,
       totalCount,
-      remainingForFreeShipping,
-      progressPct,
     }
-  }, [items, appliedCoupon])
+  }, [items.length, subtotal, mrpTotal, shippingTotal, totalCount, appliedCoupon])
 
   return (
     <main className="bg-[#fdf6ef]">
@@ -252,43 +203,49 @@ export default function CartView() {
         />
 
         <div className="relative mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
-          {/* Free Shipping Progress Strip */}
+          {/* Dynamic Shipping Status Strip */}
           {items.length > 0 && (
             <div className="mb-6 rounded-2xl border border-[#e7cbb0] bg-[#fffaf4]/92 px-5 py-3.5 shadow-xs backdrop-blur-xs">
               <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] font-medium text-[#4c0c12]">
                 <span className="flex items-center gap-2">
                   <Truck className="h-4 w-4 text-[#680912]" />
-                  {summary.remainingForFreeShipping === 0 ? (
+                  {summary.shipping === 0 ? (
                     <span>
                       You&apos;ve unlocked{' '}
                       <strong className="text-[#680912]">
-                        FREE Express Shipping!
+                        FREE Shipping on your bag!
                       </strong>
                     </span>
                   ) : (
                     <span>
-                      Add{' '}
+                      Standard Shipping Charge:{' '}
                       <strong className="text-[#680912]">
-                        ₹{summary.remainingForFreeShipping.toLocaleString('en-IN')}
-                      </strong>{' '}
-                      more for FREE Express Shipping
+                        ₹{summary.shipping.toLocaleString('en-IN')}
+                      </strong>
                     </span>
                   )}
                 </span>
-                <span className="text-[12px] font-semibold text-[#7a5456]">
-                  {summary.progressPct}%
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                    summary.shipping === 0
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : 'bg-[#fbe8d6] text-[#680912]'
+                  }`}
+                >
+                  {summary.shipping === 0 ? 'FREE' : `₹${summary.shipping}`}
                 </span>
-              </div>
-              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#efe0d0]">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#a01222] to-[#d49f5c] transition-all duration-300"
-                  style={{ width: `${summary.progressPct}%` }}
-                />
               </div>
             </div>
           )}
 
-          {items.length === 0 ? (
+          {!hydrated ? (
+            <div className="mx-auto max-w-xl rounded-[24px] border border-[#ebd4be] bg-[#fffaf4]/92 p-10 text-center shadow-[0_14px_34px_rgba(94,7,16,0.08)]">
+              <Loader2 className="mx-auto h-8 w-8 animate-spin text-[#680912]" />
+              <p className="mt-3 text-sm font-medium text-[#5c3c3e]">
+                Loading your shopping bag...
+              </p>
+            </div>
+          ) : items.length === 0 ? (
             /* Empty Cart State */
             <div className="mx-auto max-w-[540px] rounded-[24px] border border-[#e7cbb0] bg-[#fffaf4]/95 px-5 py-10 text-center shadow-[0_14px_36px_rgba(94,7,16,0.08)] sm:px-8 sm:py-14">
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#fbe8d6] text-[#680912]">
@@ -328,22 +285,28 @@ export default function CartView() {
                       key={item.id}
                       className="flex flex-row items-start gap-3.5 rounded-[20px] border border-[#ebd4be] bg-[#fffaf4]/92 p-3.5 shadow-[0_10px_26px_rgba(94,7,16,0.06)] backdrop-blur-xs sm:items-center sm:gap-4 sm:p-5"
                     >
-                      <div className="h-22 w-22 shrink-0 overflow-hidden rounded-2xl bg-[#fbe8d6] sm:h-28 sm:w-28">
+                      <Link
+                        href={`/product/${item.id}`}
+                        className="h-22 w-22 shrink-0 overflow-hidden rounded-2xl bg-[#fbe8d6] sm:h-28 sm:w-28"
+                      >
                         <img
-                          src={item.image}
+                          src={resolveMediaUrl(item.image)}
                           alt={item.name}
                           className="h-full w-full object-cover object-center"
                         />
-                      </div>
+                      </Link>
 
                       <div className="flex min-w-0 flex-1 flex-col justify-between gap-2.5 sm:flex-row sm:items-center sm:gap-3">
                         <div className="min-w-0">
                           <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#8e4b50] sm:text-[11px]">
                             {item.category} • {item.size}
                           </span>
-                          <h3 className="mt-0.5 truncate font-serif text-[16px] font-bold text-[#4c0c12] sm:text-[18px]">
+                          <Link
+                            href={`/product/${item.id}`}
+                            className="mt-0.5 block truncate font-serif text-[16px] font-bold text-[#4c0c12] hover:underline sm:text-[18px]"
+                          >
                             {item.name}
-                          </h3>
+                          </Link>
 
                           <div className="mt-1 flex flex-wrap items-baseline gap-1.5 sm:mt-1.5 sm:gap-2">
                             <span className="text-[15px] font-bold text-[#4c0c12] sm:text-[16px]">
@@ -429,26 +392,54 @@ export default function CartView() {
                         setCouponInput(e.target.value)
                         if (couponError) setCouponError('')
                       }}
-                      placeholder="Enter BELLE10"
+                      placeholder="Enter promo code"
                       className="min-w-0 flex-1 rounded-full border border-[#e3cbb4] bg-white px-4 py-2 text-[13px] uppercase text-[#3a1216] placeholder:normal-case placeholder:text-[#8c6b6d] focus:border-[#680912] focus:outline-none"
                     />
                     <button
                       type="submit"
-                      className="shrink-0 cursor-pointer rounded-full bg-[#680912] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-[#4e060c]"
+                      disabled={couponLoading}
+                      className="shrink-0 cursor-pointer rounded-full bg-[#680912] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-[#4e060c] disabled:opacity-60"
                     >
-                      Apply
+                      {couponLoading ? 'Checking...' : 'Apply'}
                     </button>
                   </div>
                   {appliedCoupon && (
-                    <p className="mt-1.5 flex items-center gap-1 text-[12px] font-semibold text-emerald-700">
-                      <Check className="h-3.5 w-3.5" />
-                      <span>Code {appliedCoupon} applied (10% OFF)</span>
-                    </p>
+                    <div className="mt-2 flex items-center justify-between rounded-lg bg-emerald-50 px-2.5 py-1.5 text-[12px] font-semibold text-emerald-700">
+                      <span className="flex items-center gap-1">
+                        <Check className="h-3.5 w-3.5" />
+                        Code {appliedCoupon.code} applied ({appliedCoupon.discountText || 'Discount'})
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setCoupon(null)}
+                        aria-label="Remove coupon"
+                        className="cursor-pointer rounded p-0.5 text-emerald-800 hover:bg-emerald-100"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
                   )}
                   {couponError && (
                     <p className="mt-1.5 text-[12px] font-medium text-[#9f1239]">
                       {couponError}
                     </p>
+                  )}
+                  {availableCoupons.length > 0 && !appliedCoupon && (
+                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                      <span className="text-[11px] font-medium text-[#7a5456]">
+                        Available:
+                      </span>
+                      {availableCoupons.map((cp) => (
+                        <button
+                          key={cp._id || cp.code}
+                          type="button"
+                          onClick={() => applyCouponByCode(cp.code)}
+                          className="cursor-pointer rounded-full border border-dashed border-[#cfa98a] bg-[#fdf6ef] px-2.5 py-0.5 text-[11px] font-semibold text-[#680912] transition hover:border-[#680912] hover:bg-[#fbe8d6]"
+                        >
+                          {cp.code} ({cp.discount})
+                        </button>
+                      ))}
+                    </div>
                   )}
                 </form>
 
@@ -466,9 +457,9 @@ export default function CartView() {
                       -₹{summary.productSavings.toLocaleString('en-IN')}
                     </span>
                   </div>
-                  {summary.couponDiscount > 0 && (
+                  {summary.couponDiscount > 0 && appliedCoupon && (
                     <div className="flex items-center justify-between text-emerald-700">
-                      <span>Coupon ({appliedCoupon})</span>
+                      <span>Coupon ({appliedCoupon.code})</span>
                       <span className="font-semibold">
                         -₹{summary.couponDiscount.toLocaleString('en-IN')}
                       </span>
@@ -527,52 +518,64 @@ export default function CartView() {
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {RECOMMENDED_ADDONS.map((product) => (
-                <div
-                  key={product.id}
-                  className="flex flex-col overflow-hidden rounded-[20px] border border-[#ebd4be] bg-[#fffaf4]/92 p-3.5 shadow-[0_8px_22px_rgba(94,7,16,0.06)]"
-                >
-                  <Link
-                    href={`/product/${product.id}`}
-                    className="block aspect-[4/3] w-full overflow-hidden rounded-[14px] bg-[#fbe8d6]"
-                  >
-                    <img
-                      src={product.image}
-                      alt={product.name}
-                      className="h-full w-full object-cover object-center transition-transform duration-300 hover:scale-105"
-                    />
-                  </Link>
-                  <div className="mt-3 flex flex-1 flex-col items-center text-center">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8e4b50]">
-                      {product.category} • {product.size}
-                    </span>
-                    <Link
-                      href={`/product/${product.id}`}
-                      className="mt-0.5 text-[15px] font-semibold text-[#3f1417] transition hover:text-[#680912]"
+            {recommended.length > 0 && (
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {recommended.map((product) => {
+                  const outOfStock = product.stock <= 0
+                  return (
+                    <div
+                      key={product.id}
+                      className="flex flex-col overflow-hidden rounded-[20px] border border-[#ebd4be] bg-[#fffaf4]/92 p-3.5 shadow-[0_8px_22px_rgba(94,7,16,0.06)]"
                     >
-                      {product.name}
-                    </Link>
-                    <div className="mt-1 flex items-baseline gap-2">
-                      <span className="text-[15.5px] font-bold text-[#4c0c12]">
-                        ₹{product.price.toLocaleString('en-IN')}
-                      </span>
-                      <span className="text-[12.5px] text-[#9b7a7b] line-through">
-                        ₹{product.originalPrice.toLocaleString('en-IN')}
-                      </span>
+                      <Link
+                        href={`/product/${product.id}`}
+                        className="block aspect-[4/3] w-full overflow-hidden rounded-[14px] bg-[#fbe8d6]"
+                      >
+                        <img
+                          src={resolveMediaUrl(product.image)}
+                          alt={product.name}
+                          className="h-full w-full object-cover object-center transition-transform duration-300 hover:scale-105"
+                        />
+                      </Link>
+                      <div className="mt-3 flex flex-1 flex-col items-center text-center">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8e4b50]">
+                          {product.categoryName || 'Skincare'} • {product.size}
+                        </span>
+                        <Link
+                          href={`/product/${product.id}`}
+                          className="mt-0.5 text-[15px] font-semibold text-[#3f1417] transition hover:text-[#680912]"
+                        >
+                          {product.name}
+                        </Link>
+                        <div className="mt-1 flex items-baseline gap-2">
+                          <span className="text-[15.5px] font-bold text-[#4c0c12]">
+                            ₹{product.price.toLocaleString('en-IN')}
+                          </span>
+                          {product.originalPrice > product.price && (
+                            <span className="text-[12.5px] text-[#9b7a7b] line-through">
+                              ₹{product.originalPrice.toLocaleString('en-IN')}
+                            </span>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          disabled={outOfStock}
+                          onClick={() => addRecommended(product)}
+                          className={`mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full px-4 py-2 text-[12.5px] font-semibold transition ${
+                            outOfStock
+                              ? 'cursor-not-allowed bg-[#e5d5c6] text-[#7a5456]'
+                              : 'cursor-pointer bg-[#680912] text-white hover:bg-[#4e060c]'
+                          }`}
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          <span>{outOfStock ? 'Out of Stock' : 'Add to Bag'}</span>
+                        </button>
+                      </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => addRecommended(product)}
-                      className="mt-3 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#680912] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-[#4e060c]"
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                      <span>Add to Bag</span>
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
+                  )
+                })}
+              </div>
+            )}
           </div>
         </div>
       </section>

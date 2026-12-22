@@ -1,14 +1,46 @@
 'use client'
 
+import { storeApi } from '@/lib/api'
 import { ArrowRight, Check } from 'lucide-react'
-import { useState } from 'react'
+import Link from 'next/link'
+import { useEffect, useState } from 'react'
 
 export default function ShopPromoBanner() {
   const [copied, setCopied] = useState(false)
+  const [offer, setOffer] = useState(null)
+  const [coupon, setCoupon] = useState(null)
+
+  useEffect(() => {
+    let active = true
+    Promise.all([
+      storeApi.getOffers().catch(() => ({ data: [] })),
+      storeApi.getCoupons().catch(() => ({ data: [] })),
+    ]).then(([offerRes, couponRes]) => {
+      if (!active) return
+      const offers = Array.isArray(offerRes?.data) ? offerRes.data : []
+      const coupons = Array.isArray(couponRes?.data) ? couponRes.data : []
+      setOffer(offers[0] || null)
+      setCoupon(coupons[0] || null)
+    })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const headline = offer?.discount
+    ? `Get ${offer.discount}`
+    : coupon?.discount
+      ? `Get ${coupon.discount}`
+      : 'Exclusive Beauty Offer'
+  const subtitle = offer?.title
+    ? offer.title
+    : 'on Your Luxury Skincare Order'
+  const couponCode = coupon?.code || ''
 
   const handleCopy = async () => {
+    if (!couponCode) return
     try {
-      await navigator.clipboard.writeText('BELLE10')
+      await navigator.clipboard.writeText(couponCode)
     } catch {
       // Fallback ignored in non-HTTPS contexts
     }
@@ -36,26 +68,38 @@ export default function ShopPromoBanner() {
           <div className="relative flex min-h-[155px] flex-col items-start justify-center gap-4 px-6 py-7 sm:min-h-[180px] sm:flex-row sm:items-center sm:justify-start sm:px-10 md:px-14 lg:min-h-[195px]">
             <div className="md:ml-[4%] lg:ml-[6%]">
               <h2 className="font-serif text-[32px] font-semibold leading-none tracking-tight text-[#f4cfa0] drop-shadow-[0_2px_10px_rgba(0,0,0,0.35)] sm:text-[42px] lg:text-[48px]">
-                Get 10% OFF
+                {headline}
               </h2>
               <p className="mt-1.5 font-serif text-[20px] font-normal leading-tight text-white/95 sm:text-[25px] lg:text-[28px]">
-                on Your First Order
+                {subtitle}
               </p>
             </div>
 
             <div className="sm:ml-8 sm:self-end sm:pb-1 lg:ml-14">
-              <button
-                type="button"
-                onClick={handleCopy}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-[#f4cd84] via-[#e2ae58] to-[#cf933c] px-5 py-2.5 text-[13.5px] font-semibold text-[#2d070b] shadow-[0_8px_22px_rgba(0,0,0,0.28)] transition hover:brightness-105 sm:px-6"
-              >
-                <span>{copied ? 'Code Copied: BELLE10' : 'Use Code: BELLE10'}</span>
-                {copied ? (
-                  <Check className="h-4 w-4" strokeWidth={2.4} />
-                ) : (
+              {couponCode ? (
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-[#f4cd84] via-[#e2ae58] to-[#cf933c] px-5 py-2.5 text-[13.5px] font-semibold text-[#2d070b] shadow-[0_8px_22px_rgba(0,0,0,0.28)] transition hover:brightness-105 sm:px-6"
+                >
+                  <span>
+                    {copied ? `Code Copied: ${couponCode}` : `Use Code: ${couponCode}`}
+                  </span>
+                  {copied ? (
+                    <Check className="h-4 w-4" strokeWidth={2.4} />
+                  ) : (
+                    <ArrowRight className="h-4 w-4" strokeWidth={2.2} />
+                  )}
+                </button>
+              ) : (
+                <Link
+                  href="#shop-products"
+                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#f4cd84] via-[#e2ae58] to-[#cf933c] px-5 py-2.5 text-[13.5px] font-semibold text-[#2d070b] shadow-[0_8px_22px_rgba(0,0,0,0.28)] transition hover:brightness-105 sm:px-6"
+                >
+                  <span>Shop Offers</span>
                   <ArrowRight className="h-4 w-4" strokeWidth={2.2} />
-                )}
-              </button>
+                </Link>
+              )}
             </div>
           </div>
         </div>

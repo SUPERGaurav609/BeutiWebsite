@@ -1,5 +1,8 @@
 'use client'
 
+import { customerAuthApi } from '@/lib/api'
+import { addToCart } from '@/lib/cart'
+import { getCustomerToken, updateStoredCustomer } from '@/lib/customerAuth'
 import {
   ArrowRight,
   Check,
@@ -37,9 +40,39 @@ export default function ProductDetailView({ product, relatedProducts }) {
   const currentOriginalPrice = Math.round(
     product.originalPrice * variant.multiplier
   )
-  const discountPct = Math.round(
-    ((currentOriginalPrice - currentPrice) / currentOriginalPrice) * 100
-  )
+  const discountPct =
+    currentOriginalPrice > currentPrice
+      ? Math.round(
+          ((currentOriginalPrice - currentPrice) / currentOriginalPrice) * 100
+        )
+      : 0
+
+  const handleToggleWishlist = async () => {
+    const nextState = !wishlisted
+    setWishlisted(nextState)
+    const token = getCustomerToken()
+    if (!token) return
+    try {
+      const res = nextState
+        ? await customerAuthApi.addWishlistItem(
+            {
+              productId: product.id,
+              name: product.name,
+              size: product.size,
+              price: currentPrice,
+              originalPrice: currentOriginalPrice,
+              image: product.image,
+            },
+            token
+          )
+        : await customerAuthApi.removeWishlistItem(product.id, token)
+      if (res?.data?.customer) {
+        updateStoredCustomer(res.data.customer)
+      }
+    } catch {
+      // Keep optimistic toggle if request fails
+    }
+  }
 
   const handleAddToCart = () => {
     if (outOfStock) {
@@ -49,6 +82,21 @@ export default function ProductDetailView({ product, relatedProducts }) {
     if (qty > maxStock) {
       setQty(maxStock)
       setStockWarning(`Only ${maxStock} units available in stock.`)
+      return
+    }
+    const result = addToCart(
+      {
+        ...product,
+        size: variant?.label || product.netQuantity || 'Standard',
+        price: currentPrice,
+        originalPrice: currentOriginalPrice,
+        image: product.gallery?.[0] || product.image,
+        stock: maxStock,
+      },
+      qty
+    )
+    if (!result.ok) {
+      setStockWarning(result.message || 'Unable to add product to cart.')
       return
     }
     setStockWarning('')
@@ -91,7 +139,7 @@ export default function ProductDetailView({ product, relatedProducts }) {
           </Link>
           <ChevronRight className="h-3.5 w-3.5 opacity-70" />
           <Link
-            href={`/${product.categorySlug}`}
+            href={`/category/${product.categorySlug}`}
             className="hover:text-[#680912] hover:underline"
           >
             {product.categoryName}
@@ -122,7 +170,7 @@ export default function ProductDetailView({ product, relatedProducts }) {
                 )}
                 <button
                   type="button"
-                  onClick={() => setWishlisted((prev) => !prev)}
+                  onClick={handleToggleWishlist}
                   aria-label="Toggle wishlist"
                   className="absolute right-4 top-4 z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[#680912] shadow-sm transition hover:scale-105"
                 >
@@ -138,16 +186,16 @@ export default function ProductDetailView({ product, relatedProducts }) {
                 />
               </div>
 
-              {/* Thumbnails */}
-              <div className="mt-3.5 grid grid-cols-4 gap-3">
-                {product.gallery.map((imgSrc) => {
+              {/* Thumbnails (All 5+ Base64 Images) */}
+              <div className="mt-3.5 grid grid-cols-5 gap-2.5 sm:grid-cols-6">
+                {product.gallery.map((imgSrc, idx) => {
                   const active = selectedImage === imgSrc
                   return (
                     <button
-                      key={imgSrc}
+                      key={`${idx}-${imgSrc.slice(0, 24)}`}
                       type="button"
                       onClick={() => setSelectedImage(imgSrc)}
-                      className={`aspect-[4/3] cursor-pointer overflow-hidden rounded-xl border bg-[#fbe8d6] transition ${
+                      className={`aspect-square cursor-pointer overflow-hidden rounded-xl border bg-[#fbe8d6] transition ${
                         active
                           ? 'border-[#680912] ring-2 ring-[#680912]'
                           : 'border-[#ebd4be] opacity-80 hover:opacity-100'
@@ -155,7 +203,7 @@ export default function ProductDetailView({ product, relatedProducts }) {
                     >
                       <img
                         src={imgSrc}
-                        alt={product.name}
+                        alt={`${product.name} view ${idx + 1}`}
                         className="h-full w-full object-cover"
                       />
                     </button>
@@ -215,12 +263,16 @@ export default function ProductDetailView({ product, relatedProducts }) {
                 <span className="text-[28px] font-bold text-[#4c0c12]">
                   ₹{currentPrice.toLocaleString('en-IN')}
                 </span>
-                <span className="text-[17px] text-[#9b7a7b] line-through">
-                  ₹{currentOriginalPrice.toLocaleString('en-IN')}
-                </span>
-                <span className="rounded-full bg-[#680912] px-3 py-0.5 text-[12px] font-semibold text-white">
-                  {discountPct}% OFF
-                </span>
+                {currentOriginalPrice > currentPrice && (
+                  <span className="text-[17px] text-[#9b7a7b] line-through">
+                    ₹{currentOriginalPrice.toLocaleString('en-IN')}
+                  </span>
+                )}
+                {discountPct > 0 && (
+                  <span className="rounded-full bg-[#680912] px-3 py-0.5 text-[12px] font-semibold text-white">
+                    {discountPct}% OFF
+                  </span>
+                )}
               </div>
               <p className="mt-0.5 text-[12px] text-[#7a5456]">
                 Inclusive of all taxes • {product.highlight}
@@ -229,6 +281,22 @@ export default function ProductDetailView({ product, relatedProducts }) {
               <p className="mt-4 text-[14px] leading-relaxed text-[#4f2628]">
                 {product.description}
               </p>
+
+              {product.concerns?.length > 0 && (
+                <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11.5px] font-bold uppercase tracking-wider text-[#7a5456]">
+                    Targets:
+                  </span>
+                  {product.concerns.map((c) => (
+                    <span
+                      key={c}
+                      className="rounded-full border border-[#e3cbb4] bg-[#fdf6ef] px-2.5 py-0.5 text-[11.5px] font-medium text-[#5c3c3e]"
+                    >
+                      {c}
+                    </span>
+                  ))}
+                </div>
+              )}
 
               {/* Size / Variant Selector */}
               <div className="mt-5">
@@ -314,7 +382,21 @@ export default function ProductDetailView({ product, relatedProducts }) {
                   href="/checkout"
                   aria-disabled={outOfStock}
                   onClick={(e) => {
-                    if (outOfStock) e.preventDefault()
+                    if (outOfStock) {
+                      e.preventDefault()
+                      return
+                    }
+                    addToCart(
+                      {
+                        ...product,
+                        size: variant?.label || product.netQuantity || 'Standard',
+                        price: currentPrice,
+                        originalPrice: currentOriginalPrice,
+                        image: product.gallery?.[0] || product.image,
+                        stock: maxStock,
+                      },
+                      qty
+                    )
                   }}
                   className={`inline-flex items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#f4cd84] via-[#e2ae58] to-[#cf933c] px-6 py-3 text-[14px] font-semibold text-[#33080c] shadow-sm transition ${
                     outOfStock
@@ -364,20 +446,26 @@ export default function ProductDetailView({ product, relatedProducts }) {
                 )}
               </form>
 
-              {/* 4 Trust Badges */}
+              {/* Trust & Safety Badges (Dynamic from Product) */}
               <div className="mt-5 grid grid-cols-2 gap-2.5 text-[12px] font-medium text-[#4c2b2d] sm:grid-cols-4">
-                <div className="flex items-center gap-1.5 rounded-xl bg-[#fbe8d6]/65 px-2.5 py-2">
-                  <ShieldCheck className="h-4 w-4 shrink-0 text-[#680912]" />
-                  <span>Derm Tested</span>
-                </div>
-                <div className="flex items-center gap-1.5 rounded-xl bg-[#fbe8d6]/65 px-2.5 py-2">
-                  <Leaf className="h-4 w-4 shrink-0 text-[#680912]" />
-                  <span>Cruelty-Free</span>
-                </div>
-                <div className="flex items-center gap-1.5 rounded-xl bg-[#fbe8d6]/65 px-2.5 py-2">
-                  <Sparkles className="h-4 w-4 shrink-0 text-[#680912]" />
-                  <span>Paraben-Free</span>
-                </div>
+                {product.isDermatologicallyTested && (
+                  <div className="flex items-center gap-1.5 rounded-xl bg-[#fbe8d6]/65 px-2.5 py-2">
+                    <ShieldCheck className="h-4 w-4 shrink-0 text-[#680912]" />
+                    <span>Derm Tested</span>
+                  </div>
+                )}
+                {product.isCrueltyFree && (
+                  <div className="flex items-center gap-1.5 rounded-xl bg-[#fbe8d6]/65 px-2.5 py-2">
+                    <Leaf className="h-4 w-4 shrink-0 text-[#680912]" />
+                    <span>Cruelty-Free</span>
+                  </div>
+                )}
+                {product.isParabenFree && (
+                  <div className="flex items-center gap-1.5 rounded-xl bg-[#fbe8d6]/65 px-2.5 py-2">
+                    <Sparkles className="h-4 w-4 shrink-0 text-[#680912]" />
+                    <span>Paraben-Free</span>
+                  </div>
+                )}
                 <div className="flex items-center gap-1.5 rounded-xl bg-[#fbe8d6]/65 px-2.5 py-2">
                   <Truck className="h-4 w-4 shrink-0 text-[#680912]" />
                   <span>100% Original</span>
@@ -393,7 +481,7 @@ export default function ProductDetailView({ product, relatedProducts }) {
                 { id: 'benefits', label: 'Benefits' },
                 { id: 'ingredients', label: 'Key Ingredients' },
                 { id: 'howto', label: 'How to Use' },
-                { id: 'reviews', label: `Customer Reviews (${product.reviewsList.length})` },
+                { id: 'specs', label: 'Specifications' },
               ].map((t) => (
                 <button
                   key={t.id}
@@ -450,32 +538,40 @@ export default function ProductDetailView({ product, relatedProducts }) {
                 </ol>
               )}
 
-              {activeTab === 'reviews' && (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                  {product.reviewsList.map((rev) => (
-                    <div
-                      key={rev.author}
-                      className="rounded-2xl border border-[#ebd4be] bg-[#fdf6ef] p-4"
-                    >
-                      <div className="flex items-center gap-0.5">
-                        {Array.from({ length: rev.rating }).map((_, i) => (
-                          <Star
-                            key={i}
-                            className="h-3.5 w-3.5 fill-[#eab308] text-[#eab308]"
-                          />
-                        ))}
-                      </div>
-                      <p className="mt-2 text-[13px] leading-relaxed text-[#4f2628]">
-                        &ldquo;{rev.text}&rdquo;
-                      </p>
-                      <p className="mt-2 text-[13px] font-bold text-[#4c0c12]">
-                        {rev.author} •{' '}
-                        <span className="font-normal text-[#7a5456]">
-                          {rev.city}
-                        </span>
-                      </p>
-                    </div>
-                  ))}
+              {activeTab === 'specs' && (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="rounded-2xl border border-[#ebd4be] bg-[#fdf6ef] p-4">
+                    <p className="text-[11.5px] font-semibold uppercase tracking-wider text-[#7a5456]">
+                      Brand
+                    </p>
+                    <p className="mt-1 font-serif text-[16px] font-bold text-[#4c0c12]">
+                      {product.brand || 'Outline Belle'}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-[#ebd4be] bg-[#fdf6ef] p-4">
+                    <p className="text-[11.5px] font-semibold uppercase tracking-wider text-[#7a5456]">
+                      Product SKU
+                    </p>
+                    <p className="mt-1 font-serif text-[16px] font-bold text-[#4c0c12]">
+                      {product.sku || product.id}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-[#ebd4be] bg-[#fdf6ef] p-4">
+                    <p className="text-[11.5px] font-semibold uppercase tracking-wider text-[#7a5456]">
+                      Skin Type
+                    </p>
+                    <p className="mt-1 font-serif text-[16px] font-bold text-[#4c0c12]">
+                      {product.skinType || 'All Skin Types'}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-[#ebd4be] bg-[#fdf6ef] p-4">
+                    <p className="text-[11.5px] font-semibold uppercase tracking-wider text-[#7a5456]">
+                      Shelf Life &amp; Net Qty
+                    </p>
+                    <p className="mt-1 font-serif text-[16px] font-bold text-[#4c0c12]">
+                      {product.shelfLife || '24 Months'} • {product.size}
+                    </p>
+                  </div>
                 </div>
               )}
             </div>

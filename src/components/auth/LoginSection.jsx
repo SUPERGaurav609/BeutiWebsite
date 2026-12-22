@@ -1,6 +1,9 @@
 'use client'
 
+import { customerAuthApi } from '@/lib/api'
+import { saveCustomerSession } from '@/lib/customerAuth'
 import { ArrowRight, Eye, EyeOff, Lock, Mail, Phone, User } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
 function FaceEmblemGold() {
@@ -36,6 +39,7 @@ function FaceEmblemGold() {
 }
 
 export default function LoginSection({ initialMode = 'login', onAuthSuccess }) {
+  const router = useRouter()
   const [mode, setMode] = useState(initialMode)
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
@@ -45,6 +49,7 @@ export default function LoginSection({ initialMode = 'login', onAuthSuccess }) {
   const [rememberMe, setRememberMe] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
   const [statusMessage, setStatusMessage] = useState('')
 
   const isRegister = mode === 'register'
@@ -54,42 +59,60 @@ export default function LoginSection({ initialMode = 'login', onAuthSuccess }) {
     setStatusMessage('')
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    if (!email.trim() || !password.trim()) return
+    if (!email.trim() || !password.trim() || submitting) return
+
     if (isRegister) {
-      if (!fullName.trim()) return
+      if (!fullName.trim()) {
+        setStatusMessage('Please enter your full name.')
+        return
+      }
+      if (password.length < 6) {
+        setStatusMessage('Password must be at least 6 characters.')
+        return
+      }
       if (password !== confirmPassword) {
         setStatusMessage('Passwords do not match.')
         return
       }
-      const userData = {
-        name: fullName.trim(),
-        email: email.trim(),
-        phone: phone.trim() || '+91 98765 43210',
-      }
-      if (onAuthSuccess) {
-        onAuthSuccess(userData)
-        return
-      }
-      setStatusMessage('Registration UI ready — backend integration will connect here.')
-      return
     }
 
-    const derivedName = email
-      .split('@')[0]
-      .replace(/[._-]+/g, ' ')
-      .replace(/\b\w/g, (ch) => ch.toUpperCase())
-    const userData = {
-      name: derivedName || 'Priya Sharma',
-      email: email.trim(),
-      phone: '+91 98765 43210',
+    setSubmitting(true)
+    setStatusMessage('')
+
+    try {
+      const res = isRegister
+        ? await customerAuthApi.register({
+            name: fullName.trim(),
+            email: email.trim(),
+            phone: phone.trim(),
+            password,
+          })
+        : await customerAuthApi.login({
+            email: email.trim(),
+            password,
+          })
+
+      const customer = res?.data?.customer
+      const token = res?.data?.token
+
+      if (!customer || !token) {
+        throw new Error('Unexpected response from server.')
+      }
+
+      saveCustomerSession(customer, token)
+
+      if (onAuthSuccess) {
+        onAuthSuccess(customer, token)
+      } else {
+        router.push('/account')
+      }
+    } catch (err) {
+      setStatusMessage(err?.message || 'Authentication failed. Please try again.')
+    } finally {
+      setSubmitting(false)
     }
-    if (onAuthSuccess) {
-      onAuthSuccess(userData)
-      return
-    }
-    setStatusMessage('Login UI ready — backend integration will connect here.')
   }
 
   return (
@@ -299,9 +322,18 @@ export default function LoginSection({ initialMode = 'login', onAuthSuccess }) {
                 {/* Submit Button */}
                 <button
                   type="submit"
-                  className="relative flex w-full cursor-pointer items-center justify-center rounded-full bg-gradient-to-r from-[#a01222] via-[#7c0a16] to-[#52040c] py-3 text-[15.5px] font-semibold text-white shadow-[0_10px_24px_rgba(94,7,16,0.28)] transition hover:brightness-105"
+                  disabled={submitting}
+                  className="relative flex w-full cursor-pointer items-center justify-center rounded-full bg-gradient-to-r from-[#a01222] via-[#7c0a16] to-[#52040c] py-3 text-[15.5px] font-semibold text-white shadow-[0_10px_24px_rgba(94,7,16,0.28)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70"
                 >
-                  <span>{isRegister ? 'Register' : 'Login'}</span>
+                  <span>
+                    {submitting
+                      ? isRegister
+                        ? 'Creating Account...'
+                        : 'Logging In...'
+                      : isRegister
+                        ? 'Register'
+                        : 'Login'}
+                  </span>
                   <ArrowRight className="absolute right-5 h-4 w-4" strokeWidth={2.2} />
                 </button>
 

@@ -1,32 +1,78 @@
 'use client'
 
-import { CATEGORIES, getCategoryBySlug, getProductsByCategory } from '@/data/catalog'
+import { CATEGORIES as STATIC_CATEGORIES } from '@/data/catalog'
+import { storeApi } from '@/lib/api'
+import { addToCart } from '@/lib/cart'
+import { normalizeStoreProduct } from '@/lib/productMapper'
+import { toggleWishlistProduct } from '@/lib/wishlist'
 import { ChevronRight, Heart, Search, ShoppingCart, SlidersHorizontal, Star, X } from 'lucide-react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { Suspense, useMemo, useState } from 'react'
+import { Suspense, useEffect, useMemo, useState } from 'react'
 
 function CategoryCatalogContent({ categorySlug, initialQuery }) {
-  const category = getCategoryBySlug(categorySlug)
-  const rawProducts = getProductsByCategory(categorySlug)
+  const [liveCategories, setLiveCategories] = useState([])
+  const [rawProducts, setRawProducts] = useState([])
+  const [loading, setLoading] = useState(true)
 
   const [searchTerm, setSearchTerm] = useState(initialQuery)
+  const [selectedCategory, setSelectedCategory] = useState(
+    categorySlug && categorySlug !== 'all' ? categorySlug : 'all'
+  )
   const [selectedSubCategory, setSelectedSubCategory] = useState('All')
   const [priceRange, setPriceRange] = useState('all')
   const [inStockOnly, setInStockOnly] = useState(false)
+  const [bestSellerOnly, setBestSellerOnly] = useState(false)
   const [sortBy, setSortBy] = useState('featured')
   const [wishlist, setWishlist] = useState({})
   const [addedIds, setAddedIds] = useState({})
 
+  useEffect(() => {
+    let active = true
+    Promise.all([
+      storeApi.getCategories().catch(() => ({ data: [] })),
+      storeApi.getProducts(selectedCategory).catch(() => ({ data: [] })),
+    ])
+      .then(([catRes, prodRes]) => {
+        if (!active) return
+        const cats = Array.isArray(catRes?.data) ? catRes.data : []
+        const prods = Array.isArray(prodRes?.data) ? prodRes.data : []
+        setLiveCategories(cats)
+        setRawProducts(prods.map(normalizeStoreProduct).filter(Boolean))
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [selectedCategory])
+
+  const categoriesForNav = useMemo(() => {
+    if (liveCategories.length > 0) {
+      return liveCategories.map((c) => ({
+        slug: c.slug,
+        name: c.name,
+        subCategories: c.subCategories || [],
+      }))
+    }
+    return STATIC_CATEGORIES
+  }, [liveCategories])
+
+  const staticMeta =
+    STATIC_CATEGORIES.find((c) => c.slug === selectedCategory) || null
+  const activeCategory =
+    categoriesForNav.find((c) => c.slug === selectedCategory) || staticMeta
+
   const subCategoryOptions = useMemo(() => {
-    if (category?.subCategories) {
-      return ['All', ...category.subCategories]
+    if (activeCategory?.subCategories?.length > 0) {
+      return ['All', ...activeCategory.subCategories]
     }
     const allSubs = Array.from(
       new Set(rawProducts.map((p) => p.subCategory).filter(Boolean))
     )
     return ['All', ...allSubs]
-  }, [category, rawProducts])
+  }, [activeCategory, rawProducts])
 
   const filteredProducts = useMemo(() => {
     const q = searchTerm.trim().toLowerCase()
@@ -48,8 +94,15 @@ function CategoryCatalogContent({ categorySlug, initialQuery }) {
         (priceRange === 'above-1200' && item.price > 1200)
 
       const matchesStock = !inStockOnly || item.stock > 0
+      const matchesBestSeller = !bestSellerOnly || item.isBestSeller
 
-      return matchesSearch && matchesSub && matchesPrice && matchesStock
+      return (
+        matchesSearch &&
+        matchesSub &&
+        matchesPrice &&
+        matchesStock &&
+        matchesBestSeller
+      )
     })
 
     if (sortBy === 'price-asc') {
@@ -62,14 +115,20 @@ function CategoryCatalogContent({ categorySlug, initialQuery }) {
       return [...list].sort((a, b) => b.rating - a.rating)
     }
     return list
-  }, [rawProducts, searchTerm, selectedSubCategory, priceRange, inStockOnly, sortBy])
+  }, [rawProducts, searchTerm, selectedSubCategory, priceRange, inStockOnly, bestSellerOnly, sortBy])
 
-  const handleToggleWishlist = (id) => {
+  const handleToggleWishlist = async (id) => {
     setWishlist((prev) => ({ ...prev, [id]: !prev[id] }))
+    const prod = rawProducts.find((p) => p.id === id)
+    if (prod) {
+      await toggleWishlistProduct(prod)
+    }
   }
 
   const handleAddToCart = (product) => {
     if (product.stock <= 0) return
+    const result = addToCart(product, 1)
+    if (!result.ok) return
     setAddedIds((prev) => ({ ...prev, [product.id]: true }))
     setTimeout(() => {
       setAddedIds((prev) => ({ ...prev, [product.id]: false }))
@@ -78,27 +137,36 @@ function CategoryCatalogContent({ categorySlug, initialQuery }) {
 
   const resetFilters = () => {
     setSearchTerm('')
+    setSelectedCategory(
+      categorySlug && categorySlug !== 'all' ? categorySlug : 'all'
+    )
     setSelectedSubCategory('All')
     setPriceRange('all')
     setInStockOnly(false)
+    setBestSellerOnly(false)
     setSortBy('featured')
   }
 
   const hasActiveFilters =
     searchTerm.trim() !== '' ||
+    (categorySlug === 'all' && selectedCategory !== 'all') ||
     selectedSubCategory !== 'All' ||
     priceRange !== 'all' ||
     inStockOnly ||
+    bestSellerOnly ||
     sortBy !== 'featured'
 
-  const title = category ? category.name : 'All Products'
-  const tagline = category
-    ? category.tagline
-    : 'Luxury Skincare, Haircare & Beauty Essentials'
-  const description = category
-    ? category.description
-    : 'Discover our complete range of clean, dermatologically tested Outline Belle beauty formulas.'
-  const bannerImg = category?.banner || '/images/banners/shop-banner.jpg'
+  const title =
+    selectedCategory && selectedCategory !== 'all'
+      ? activeCategory?.name ||
+        selectedCategory.replace(/-/g, ' ').replace(/\b\w/g, (m) => m.toUpperCase())
+      : 'All Products'
+  const tagline =
+    staticMeta?.tagline || 'Luxury Skincare, Haircare & Beauty Essentials'
+  const description =
+    staticMeta?.description ||
+    'Discover our complete range of clean, dermatologically tested Outline Belle beauty formulas.'
+  const bannerImg = staticMeta?.banner || '/images/banners/shop-banner.jpg'
 
   return (
     <main className="min-h-screen bg-[#fdf6ef] pb-16">
@@ -115,7 +183,6 @@ function CategoryCatalogContent({ categorySlug, initialQuery }) {
         />
 
         <div className="relative mx-auto flex max-w-[1400px] flex-col justify-center px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
-          {/* Breadcrumb */}
           <nav className="mb-3 flex items-center gap-1.5 text-[12.5px] text-[#e8c591]">
             <Link href="/" className="hover:underline">
               Home
@@ -142,7 +209,11 @@ function CategoryCatalogContent({ categorySlug, initialQuery }) {
             </div>
 
             <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[#e8c591]/40 bg-[#5c0811]/85 px-4 py-2 text-[13px] font-medium text-[#f7dfb8]">
-              <span>{filteredProducts.length} Products Available</span>
+              <span>
+                {loading
+                  ? 'Loading products...'
+                  : `${filteredProducts.length} Products Available`}
+              </span>
             </div>
           </div>
         </div>
@@ -150,32 +221,40 @@ function CategoryCatalogContent({ categorySlug, initialQuery }) {
 
       {/* Category Switcher Pills + Sub-Categories + Search & Filters */}
       <section className="mx-auto max-w-[1400px] px-4 pt-7 sm:px-6 sm:pt-8 lg:px-8">
-        {/* Main Categories */}
+        {/* Main Categories Filter */}
         <div className="flex flex-wrap items-center gap-2 border-b border-[#ead9c7] pb-4">
-          <Link
-            href="/products"
-            className={`rounded-full px-4 py-1.5 text-[13px] font-medium transition ${
-              !category
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedCategory('all')
+              setSelectedSubCategory('All')
+            }}
+            className={`cursor-pointer rounded-full px-4 py-1.5 text-[13px] font-medium transition ${
+              selectedCategory === 'all'
                 ? 'bg-[#680912] text-white shadow-xs'
                 : 'border border-[#e5d0bc] bg-white text-[#4c0c12] hover:bg-[#fbe8d6]'
             }`}
           >
             All Products
-          </Link>
-          {CATEGORIES.map((cat) => {
-            const active = cat.slug === categorySlug
+          </button>
+          {categoriesForNav.map((cat) => {
+            const active = cat.slug === selectedCategory
             return (
-              <Link
+              <button
                 key={cat.slug}
-                href={`/${cat.slug}`}
-                className={`rounded-full px-4 py-1.5 text-[13px] font-medium transition ${
+                type="button"
+                onClick={() => {
+                  setSelectedCategory(cat.slug)
+                  setSelectedSubCategory('All')
+                }}
+                className={`cursor-pointer rounded-full px-4 py-1.5 text-[13px] font-medium transition ${
                   active
                     ? 'bg-[#680912] text-white shadow-xs'
                     : 'border border-[#e5d0bc] bg-white text-[#4c0c12] hover:bg-[#fbe8d6]'
                 }`}
               >
                 {cat.name}
-              </Link>
+              </button>
             )
           })}
         </div>
@@ -230,7 +309,6 @@ function CategoryCatalogContent({ categorySlug, initialQuery }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            {/* Price Filter */}
             <select
               aria-label="Filter by price"
               value={priceRange}
@@ -243,7 +321,6 @@ function CategoryCatalogContent({ categorySlug, initialQuery }) {
               <option value="above-1200">Above ₹1,200</option>
             </select>
 
-            {/* In Stock Only Toggle */}
             <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#e5d0bc] bg-white px-3.5 py-2 text-[12.5px] font-medium text-[#3f1417]">
               <input
                 type="checkbox"
@@ -254,7 +331,16 @@ function CategoryCatalogContent({ categorySlug, initialQuery }) {
               <span>In Stock Only</span>
             </label>
 
-            {/* Sort By */}
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#e5d0bc] bg-white px-3.5 py-2 text-[12.5px] font-medium text-[#3f1417]">
+              <input
+                type="checkbox"
+                checked={bestSellerOnly}
+                onChange={(e) => setBestSellerOnly(e.target.checked)}
+                className="h-3.5 w-3.5 accent-[#680912]"
+              />
+              <span>Best Sellers</span>
+            </label>
+
             <div className="flex items-center gap-2">
               <SlidersHorizontal className="h-4 w-4 text-[#680912]" />
               <select
@@ -284,13 +370,22 @@ function CategoryCatalogContent({ categorySlug, initialQuery }) {
         </div>
 
         {/* Product Grid */}
-        {filteredProducts.length === 0 ? (
+        {loading ? (
+          <div className="mt-7 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 xl:gap-7">
+            {Array.from({ length: 8 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="h-80 animate-pulse rounded-[22px] border border-[#efdac6] bg-[#fffaf4]"
+              />
+            ))}
+          </div>
+        ) : filteredProducts.length === 0 ? (
           <div className="mt-10 rounded-2xl border border-[#efe2d4] bg-[#fffaf4] p-12 text-center">
             <p className="font-serif text-xl font-semibold text-[#4c0c12]">
               No matching products found
             </p>
             <p className="mt-1 text-sm text-[#6f4b4d]">
-              Try clearing your search or filters to see all available products.
+              Try clearing your search or filters, or add products from the Admin Panel.
             </p>
             {hasActiveFilters && (
               <button
@@ -309,9 +404,14 @@ function CategoryCatalogContent({ categorySlug, initialQuery }) {
               const isWishlisted = Boolean(wishlist[product.id])
               const outOfStock = product.stock <= 0
               const lowStock = product.stock > 0 && product.stock <= 5
-              const discountPct = Math.round(
-                ((product.originalPrice - product.price) / product.originalPrice) * 100
-              )
+              const discountPct =
+                product.originalPrice > product.price
+                  ? Math.round(
+                      ((product.originalPrice - product.price) /
+                        product.originalPrice) *
+                        100
+                    )
+                  : 0
 
               return (
                 <div
@@ -324,13 +424,13 @@ function CategoryCatalogContent({ categorySlug, initialQuery }) {
                       <span className="absolute left-3 top-3 z-10 rounded-full bg-rose-700 px-3 py-1 text-[11px] font-semibold tracking-wide text-white shadow-sm">
                         Out of Stock
                       </span>
-                    ) : product.badge ? (
-                      <span className="absolute left-3 top-3 z-10 rounded-full bg-[#680912] px-3 py-1 text-[11px] font-semibold tracking-wide text-white shadow-sm">
-                        {product.badge}
-                      </span>
-                    ) : (
+                    ) : discountPct > 0 ? (
                       <span className="absolute left-3 top-3 z-10 rounded-full bg-[#680912] px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm">
                         -{discountPct}%
+                      </span>
+                    ) : (
+                      <span className="absolute left-3 top-3 z-10 rounded-full bg-[#680912] px-3 py-1 text-[11px] font-semibold tracking-wide text-white shadow-sm">
+                        {product.badge}
                       </span>
                     )}
 
@@ -380,9 +480,11 @@ function CategoryCatalogContent({ categorySlug, initialQuery }) {
                       <span className="text-[17px] font-bold text-[#4c0c12]">
                         ₹{product.price.toLocaleString('en-IN')}
                       </span>
-                      <span className="text-[13.5px] text-[#9b7a7b] line-through">
-                        ₹{product.originalPrice.toLocaleString('en-IN')}
-                      </span>
+                      {product.originalPrice > product.price && (
+                        <span className="text-[13.5px] text-[#9b7a7b] line-through">
+                          ₹{product.originalPrice.toLocaleString('en-IN')}
+                        </span>
+                      )}
                     </div>
 
                     {lowStock && (
@@ -429,7 +531,7 @@ function CategoryCatalogInner({ categorySlug }) {
 
   return (
     <CategoryCatalogContent
-      key={initialQuery}
+      key={`${categorySlug}-${initialQuery}`}
       categorySlug={categorySlug}
       initialQuery={initialQuery}
     />

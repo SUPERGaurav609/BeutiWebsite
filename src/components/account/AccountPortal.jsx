@@ -1,35 +1,25 @@
 'use client'
 
 import LoginSection from '@/components/auth/LoginSection'
-import { useSyncExternalStore } from 'react'
+import { customerAuthApi } from '@/lib/api'
+import {
+  clearCustomerSession,
+  getCustomerServerSnapshot,
+  getCustomerSnapshot,
+  getCustomerToken,
+  saveCustomerSession,
+  subscribeCustomerAuth,
+  updateStoredCustomer,
+} from '@/lib/customerAuth'
+import { useEffect, useSyncExternalStore } from 'react'
 import ProfileDashboard from './ProfileDashboard'
 
-const STORAGE_KEY = 'outline_belle_user'
-const AUTH_EVENT = 'outline-belle-auth-change'
-
-function subscribe(callback) {
-  window.addEventListener('storage', callback)
-  window.addEventListener(AUTH_EVENT, callback)
-  return () => {
-    window.removeEventListener('storage', callback)
-    window.removeEventListener(AUTH_EVENT, callback)
-  }
-}
-
-function getSnapshot() {
-  try {
-    return localStorage.getItem(STORAGE_KEY)
-  } catch {
-    return null
-  }
-}
-
-function getServerSnapshot() {
-  return null
-}
-
 export default function AccountPortal() {
-  const rawUser = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
+  const rawUser = useSyncExternalStore(
+    subscribeCustomerAuth,
+    getCustomerSnapshot,
+    getCustomerServerSnapshot
+  )
 
   let user = null
   if (rawUser) {
@@ -40,31 +30,39 @@ export default function AccountPortal() {
     }
   }
 
-  const handleAuthSuccess = (userData) => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(userData))
-      window.dispatchEvent(new Event(AUTH_EVENT))
-    } catch {
-      // Ignore storage write errors
+  useEffect(() => {
+    const token = getCustomerToken()
+    if (!token) return
+    let active = true
+
+    customerAuthApi
+      .getProfile(token)
+      .then((res) => {
+        if (active && res?.data?.customer) {
+          updateStoredCustomer(res.data.customer)
+        }
+      })
+      .catch((err) => {
+        if (active && (err?.status === 401 || err?.status === 403)) {
+          clearCustomerSession()
+        }
+      })
+
+    return () => {
+      active = false
     }
+  }, [rawUser])
+
+  const handleAuthSuccess = (customerData, token) => {
+    saveCustomerSession(customerData, token)
   }
 
   const handleUpdateUser = (updated) => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated))
-      window.dispatchEvent(new Event(AUTH_EVENT))
-    } catch {
-      // Ignore storage write errors
-    }
+    updateStoredCustomer(updated)
   }
 
   const handleLogout = () => {
-    try {
-      localStorage.removeItem(STORAGE_KEY)
-      window.dispatchEvent(new Event(AUTH_EVENT))
-    } catch {
-      // Ignore storage remove errors
-    }
+    clearCustomerSession()
   }
 
   if (!user) {

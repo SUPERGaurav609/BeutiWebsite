@@ -6,7 +6,6 @@ import { getCustomerToken, getParsedCustomer, updateStoredCustomer } from '@/lib
 import {
   ArrowRight,
   Banknote,
-  Building2,
   Check,
   CheckCircle2,
   ChevronRight,
@@ -20,7 +19,6 @@ import {
   Plus,
   ShieldCheck,
   ShoppingBag,
-  Smartphone,
   Tag,
   Truck,
   User,
@@ -28,6 +26,21 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
+
+function loadRazorpayScript() {
+  return new Promise((resolve) => {
+    if (typeof window !== 'undefined' && window.Razorpay) {
+      resolve(true)
+      return
+    }
+    const script = document.createElement('script')
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js'
+    script.async = true
+    script.onload = () => resolve(true)
+    script.onerror = () => resolve(false)
+    document.body.appendChild(script)
+  })
+}
 
 function computeCouponDiscount(coupon, subtotal) {
   if (!coupon || subtotal <= 0) return 0
@@ -42,22 +55,10 @@ function computeCouponDiscount(coupon, subtotal) {
 
 const PAYMENT_METHODS = [
   {
-    id: 'upi',
-    label: 'UPI (GPay / PhonePe / Paytm)',
-    subtitle: 'Instant & zero-fee payment',
-    icon: Smartphone,
-  },
-  {
-    id: 'card',
-    label: 'Credit / Debit Card',
-    subtitle: 'Visa, Mastercard, RuPay',
+    id: 'online',
+    label: 'Online Payment (Razorpay)',
+    subtitle: 'UPI, Credit/Debit Cards, NetBanking & Wallets',
     icon: CreditCard,
-  },
-  {
-    id: 'netbanking',
-    label: 'Net Banking',
-    subtitle: 'All major Indian banks',
-    icon: Building2,
   },
   {
     id: 'cod',
@@ -110,7 +111,7 @@ export default function CheckoutView() {
   })
 
   const [deliveryMethod, setDeliveryMethod] = useState('standard')
-  const [paymentMethod, setPaymentMethod] = useState('upi')
+  const [paymentMethod, setPaymentMethod] = useState('online')
   const [availableCoupons, setAvailableCoupons] = useState([])
   const [couponInput, setCouponInput] = useState('')
   const [couponError, setCouponError] = useState('')
@@ -294,48 +295,122 @@ export default function CheckoutView() {
     }
 
     setPlacingOrder(true)
-    try {
-      const methodMap = {
-        upi: 'UPI',
-        card: 'Card',
-        netbanking: `Net Banking (${form.bank})`,
-        cod: 'COD',
-      }
+    const methodMap = {
+      online: 'Online (Razorpay)',
+      cod: 'COD',
+    }
+    const selectedMethodLabel = methodMap[paymentMethod] || 'Online (Razorpay)'
+    const orderPayload = {
+      items: items.map((item) => ({
+        productId: item.id,
+        name: item.name,
+        size: item.size,
+        qty: item.qty,
+        image: item.image,
+      })),
+      address: {
+        name: form.fullName,
+        phone: form.phone,
+        line: form.landmark ? `${form.address}, ${form.landmark}` : form.address,
+        city: form.city,
+        state: form.state,
+        pincode: form.pincode,
+      },
+      deliveryMethod,
+      paymentMethod: selectedMethodLabel,
+      couponCode: appliedCoupon?.code || '',
+      saveAddress: form.saveAddress,
+    }
+
+    const finalizeOrder = async (razorpayPayment = null) => {
       const res = await customerAuthApi.placeOrder(
         {
-          items: items.map((item) => ({
-            productId: item.id,
-            name: item.name,
-            size: item.size,
-            qty: item.qty,
-            image: item.image,
-          })),
-          address: {
-            name: form.fullName,
-            phone: form.phone,
-            line: form.landmark
-              ? `${form.address}, ${form.landmark}`
-              : form.address,
-            city: form.city,
-            state: form.state,
-            pincode: form.pincode,
-          },
-          deliveryMethod,
-          paymentMethod: methodMap[paymentMethod] || 'UPI',
-          couponCode: appliedCoupon?.code || '',
-          saveAddress: form.saveAddress,
+          ...orderPayload,
+          ...(razorpayPayment ? { razorpayPayment } : {}),
         },
         customerToken
       )
-
       if (res?.data?.customer) {
         updateStoredCustomer(res.data.customer)
       }
-      setPlacedOrder(res?.data?.order || { orderNumber: 'Confirmed', amount: totals.total })
+      setPlacedOrder(
+        res?.data?.order || { orderNumber: 'Confirmed', amount: totals.total }
+      )
       clear()
+    }
+
+    try {
+      if (paymentMethod === 'cod') {
+        await finalizeOrder()
+        setPlacingOrder(false)
+        return
+      }
+
+      const scriptLoaded = await loadRazorpayScript()
+      if (!scriptLoaded || !window.Razorpay) {
+        throw new Error(
+          'Unable to load Razorpay checkout. Please check your internet connection.'
+        )
+      }
+
+      const rzpRes = await customerAuthApi.createRazorpayOrder(
+        {
+          items: orderPayload.items,
+          deliveryMethod,
+          couponCode: orderPayload.couponCode,
+        },
+        customerToken
+      )
+      const rzpData = rzpRes?.data || {}
+      if (!rzpData.keyId || !rzpData.orderId) {
+        throw new Error('Failed to initialize Razorpay payment order.')
+      }
+
+      const rzp = new window.Razorpay({
+        key: rzpData.keyId,
+        amount: rzpData.amount,
+        currency: rzpData.currency || 'INR',
+        order_id: rzpData.orderId,
+        name: 'Outline Belle',
+        description: 'Luxury Beauty & Skincare Order',
+        prefill: {
+          name: form.fullName,
+          email: form.email,
+          contact: form.phone,
+        },
+        theme: { color: '#650002' },
+        handler: async (response) => {
+          try {
+            await finalizeOrder({
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+            })
+          } catch (err) {
+            setOrderError(
+              err.message ||
+                'Payment succeeded, but order confirmation failed. Please contact support.'
+            )
+          } finally {
+            setPlacingOrder(false)
+          }
+        },
+        modal: {
+          ondismiss: () => {
+            setPlacingOrder(false)
+          },
+        },
+      })
+
+      rzp.on('payment.failed', (resp) => {
+        setOrderError(
+          resp?.error?.description || 'Payment failed or was cancelled.'
+        )
+        setPlacingOrder(false)
+      })
+      rzp.open()
     } catch (err) {
       setOrderError(err.message || 'Could not place your order. Please try again.')
-    } finally {
       setPlacingOrder(false)
     }
   }
@@ -867,140 +942,6 @@ export default function CheckoutView() {
                     </button>
                   </div>
                 </div>
-
-                {/* 3. Payment Method Card */}
-                <div className="rounded-[22px] border border-[#e7cbb0] bg-[#fffaf4]/92 p-6 shadow-[0_10px_28px_rgba(94,7,16,0.06)] backdrop-blur-xs sm:p-7">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <Lock className="h-5 w-5 text-[#680912]" />
-                      <h3 className="font-serif text-[20px] font-bold text-[#4c0c12]">
-                        Payment Method
-                      </h3>
-                    </div>
-                    <span className="text-[11.5px] font-semibold text-emerald-700">
-                      100% Secure
-                    </span>
-                  </div>
-
-                  <div className="mt-4 space-y-3">
-                    {PAYMENT_METHODS.map((pm) => {
-                      const Icon = pm.icon
-                      const active = paymentMethod === pm.id
-                      return (
-                        <div
-                          key={pm.id}
-                          className={`rounded-2xl border transition ${
-                            active
-                              ? 'border-[#680912] bg-[#fbe8d6]/60 ring-1 ring-[#680912]'
-                              : 'border-[#e6d1be] bg-white'
-                          }`}
-                        >
-                          <button
-                            type="button"
-                            onClick={() => setPaymentMethod(pm.id)}
-                            className="flex w-full cursor-pointer items-center justify-between px-4 py-3.5 text-left"
-                          >
-                            <div className="flex items-center gap-3">
-                              <span
-                                className={`flex h-9 w-9 items-center justify-center rounded-full ${
-                                  active
-                                    ? 'bg-[#680912] text-white'
-                                    : 'bg-[#f5ebe0] text-[#680912]'
-                                }`}
-                              >
-                                <Icon className="h-4 w-4" />
-                              </span>
-                              <div>
-                                <p className="text-[13.5px] font-bold text-[#4c0c12]">
-                                  {pm.label}
-                                </p>
-                                <p className="text-[11.5px] text-[#6f4b4d]">
-                                  {pm.subtitle}
-                                </p>
-                              </div>
-                            </div>
-                            <span
-                              className={`flex h-4 w-4 items-center justify-center rounded-full border ${
-                                active
-                                  ? 'border-[#680912] bg-[#680912]'
-                                  : 'border-[#cfa98a]'
-                              }`}
-                            >
-                              {active && (
-                                <span className="h-1.5 w-1.5 rounded-full bg-white" />
-                              )}
-                            </span>
-                          </button>
-
-                          {/* Conditional Method Inputs */}
-                          {active && pm.id === 'upi' && (
-                            <div className="border-t border-[#ebd4be] px-4 py-3">
-                              <input
-                                type="text"
-                                name="upiId"
-                                value={form.upiId}
-                                onChange={handleChange}
-                                placeholder="Enter UPI ID (e.g. yourname@okicici)"
-                                className="w-full rounded-xl border border-[#e3cbb4] bg-white px-3.5 py-2.5 text-[13px] text-[#3a1216] placeholder:text-[#8c6b6d] focus:border-[#680912] focus:outline-none"
-                              />
-                            </div>
-                          )}
-
-                          {active && pm.id === 'card' && (
-                            <div className="grid grid-cols-2 gap-3 border-t border-[#ebd4be] px-4 py-3">
-                              <input
-                                type="text"
-                                name="cardNumber"
-                                value={form.cardNumber}
-                                onChange={handleChange}
-                                placeholder="Card Number (XXXX XXXX XXXX XXXX)"
-                                className="col-span-2 rounded-xl border border-[#e3cbb4] bg-white px-3.5 py-2.5 text-[13px] text-[#3a1216] placeholder:text-[#8c6b6d] focus:border-[#680912] focus:outline-none"
-                              />
-                              <input
-                                type="text"
-                                name="cardExpiry"
-                                value={form.cardExpiry}
-                                onChange={handleChange}
-                                placeholder="MM / YY"
-                                className="rounded-xl border border-[#e3cbb4] bg-white px-3.5 py-2.5 text-[13px] text-[#3a1216] placeholder:text-[#8c6b6d] focus:border-[#680912] focus:outline-none"
-                              />
-                              <input
-                                type="password"
-                                name="cardCvv"
-                                maxLength={4}
-                                value={form.cardCvv}
-                                onChange={handleChange}
-                                placeholder="CVV"
-                                className="rounded-xl border border-[#e3cbb4] bg-white px-3.5 py-2.5 text-[13px] text-[#3a1216] placeholder:text-[#8c6b6d] focus:border-[#680912] focus:outline-none"
-                              />
-                            </div>
-                          )}
-
-                          {active && pm.id === 'netbanking' && (
-                            <div className="border-t border-[#ebd4be] px-4 py-3">
-                              <select
-                                name="bank"
-                                value={form.bank}
-                                onChange={handleChange}
-                                className="w-full rounded-xl border border-[#e3cbb4] bg-white px-3.5 py-2.5 text-[13px] text-[#3a1216] focus:border-[#680912] focus:outline-none"
-                              >
-                                <option value="HDFC Bank">HDFC Bank</option>
-                                <option value="ICICI Bank">ICICI Bank</option>
-                                <option value="State Bank of India">
-                                  State Bank of India (SBI)
-                                </option>
-                                <option value="Axis Bank">Axis Bank</option>
-                                <option value="Kotak Mahindra Bank">
-                                  Kotak Mahindra Bank
-                                </option>
-                              </select>
-                            </div>
-                          )}
-                        </div>
-                      )
-                    })}
-                  </div>
-                </div>
               </div>
 
               {/* Right Column: Sticky Order Summary */}
@@ -1141,6 +1082,71 @@ export default function CheckoutView() {
                   <div className="flex items-center justify-between border-t border-[#efe0d0] pt-3 text-[17px] font-bold text-[#4c0c12]">
                     <span>Total Payable</span>
                     <span>₹{totals.total.toLocaleString('en-IN')}</span>
+                  </div>
+                </div>
+
+                {/* Payment Method inside Order Summary */}
+                <div className="mt-4 border-t border-[#efe0d0] pt-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1.5">
+                      <Lock className="h-4 w-4 text-[#680912]" />
+                      <span className="text-[13.5px] font-bold text-[#4c0c12]">
+                        Payment Method
+                      </span>
+                    </div>
+                    <span className="text-[11px] font-semibold text-emerald-700">
+                      100% Secure
+                    </span>
+                  </div>
+
+                  <div className="mt-2.5 space-y-2">
+                    {PAYMENT_METHODS.map((pm) => {
+                      const Icon = pm.icon
+                      const active = paymentMethod === pm.id
+                      return (
+                        <button
+                          key={pm.id}
+                          type="button"
+                          onClick={() => setPaymentMethod(pm.id)}
+                          className={`flex w-full cursor-pointer items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition ${
+                            active
+                              ? 'border-[#680912] bg-[#fbe8d6]/65 ring-1 ring-[#680912]'
+                              : 'border-[#e6d1be] bg-white hover:border-[#cfa98a]'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <span
+                              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
+                                active
+                                  ? 'bg-[#680912] text-white'
+                                  : 'bg-[#f5ebe0] text-[#680912]'
+                              }`}
+                            >
+                              <Icon className="h-3.5 w-3.5" />
+                            </span>
+                            <div>
+                              <p className="text-[13px] font-bold text-[#4c0c12]">
+                                {pm.label}
+                              </p>
+                              <p className="text-[11px] text-[#6f4b4d]">
+                                {pm.subtitle}
+                              </p>
+                            </div>
+                          </div>
+                          <span
+                            className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
+                              active
+                                ? 'border-[#680912] bg-[#680912]'
+                                : 'border-[#cfa98a]'
+                            }`}
+                          >
+                            {active && (
+                              <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                            )}
+                          </span>
+                        </button>
+                      )
+                    })}
                   </div>
                 </div>
 

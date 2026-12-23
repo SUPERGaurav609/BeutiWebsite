@@ -55,6 +55,8 @@ export const customerAuthApi = {
     apiRequest('/auth/change-password', { method: 'PUT', body: data, token }),
   getOrders: (token) =>
     apiRequest('/auth/orders', { method: 'GET', token }),
+  createRazorpayOrder: (data, token) =>
+    apiRequest('/auth/razorpay/order', { method: 'POST', body: data, token }),
   placeOrder: (data, token) =>
     apiRequest('/auth/orders', { method: 'POST', body: data, token }),
   requestOrderAction: (orderNumber, data, token) =>

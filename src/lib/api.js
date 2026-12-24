@@ -47,6 +47,10 @@ export const customerAuthApi = {
     apiRequest('/auth/register', { method: 'POST', body: data }),
   login: (data) =>
     apiRequest('/auth/login', { method: 'POST', body: data }),
+  sendOtp: (data) =>
+    apiRequest('/auth/otp/send', { method: 'POST', body: data }),
+  verifyOtp: (data) =>
+    apiRequest('/auth/otp/verify', { method: 'POST', body: data }),
   getProfile: (token) =>
     apiRequest('/auth/profile', { method: 'GET', token }),
   updateProfile: (data, token) =>
@@ -73,6 +77,22 @@ export const customerAuthApi = {
     apiRequest(`/auth/addresses/${addressId}`, { method: 'DELETE', token }),
   setDefaultAddress: (addressId, token) =>
     apiRequest(`/auth/addresses/${addressId}/default`, { method: 'PUT', token }),
+  getNotifications: (token) =>
+    apiRequest('/auth/notifications', { method: 'GET', token }),
+  markNotificationRead: (id, token) =>
+    apiRequest(`/auth/notifications/${id}/read`, { method: 'PATCH', token }),
+  markAllNotificationsRead: (token) =>
+    apiRequest('/auth/notifications/read-all', { method: 'PATCH', token }),
+  registerFcmToken: (data, token) =>
+    apiRequest('/auth/notifications/token', { method: 'POST', body: data, token }),
+  removeFcmToken: (data, token) =>
+    apiRequest('/auth/notifications/token', { method: 'DELETE', body: data, token }),
+  registerWebPush: (data, token) =>
+    apiRequest('/auth/notifications/webpush/subscribe', {
+      method: 'POST',
+      body: data,
+      token,
+    }),
   addWishlistItem: (data, token) =>
     apiRequest('/auth/wishlist', { method: 'POST', body: data, token }),
   removeWishlistItem: (productId, token) =>

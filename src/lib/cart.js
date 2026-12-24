@@ -1,6 +1,8 @@
 'use client'
 
+import { openAuthModal } from '@/components/auth/AuthModal'
 import { useMemo, useSyncExternalStore } from 'react'
+import { getCustomerToken } from './customerAuth'
 
 const CART_STORAGE_KEY = 'outline_belle_cart'
 const COUPON_STORAGE_KEY = 'outline_belle_cart_coupon'
@@ -111,6 +113,14 @@ export function normalizeCartProduct(product) {
 }
 
 export function addToCart(product, qty = 1) {
+  if (!getCustomerToken()) {
+    openAuthModal('Please login or register to add items to your cart')
+    return {
+      ok: false,
+      requiresAuth: true,
+      message: 'Please login to add items to your cart.',
+    }
+  }
   const normalized = normalizeCartProduct(product)
   if (!normalized.id) {
     return { ok: false, message: 'Invalid product' }

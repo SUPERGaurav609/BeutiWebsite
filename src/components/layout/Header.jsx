@@ -1,11 +1,14 @@
 'use client'
 
+import { openAuthModal } from '@/components/auth/AuthModal'
 import { resolveMediaUrl, storeApi } from '@/lib/api'
 import { useCart } from '@/lib/cart'
+import { getCustomerToken } from '@/lib/customerAuth'
 import { ArrowRight, ChevronDown, Menu, Search, ShoppingCart, User, X } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
+import NotificationBell from './NotificationBell'
 import TopHeader from './TopHeader'
 
 const NAV_ITEMS = [
@@ -242,13 +245,22 @@ export default function Header() {
               </button>
             </form>
 
-            <Link
-              href="/account"
+            <NotificationBell />
+
+            <button
+              type="button"
+              onClick={() => {
+                if (getCustomerToken()) {
+                  router.push('/account')
+                } else {
+                  openAuthModal('Login or register to view your profile & orders')
+                }
+              }}
               aria-label="My Account"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-[#7c0a16] transition hover:bg-[#f4e8dc]"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#7c0a16] transition hover:bg-[#f4e8dc]"
             >
               <User className="h-5 w-5" strokeWidth={1.75} />
-            </Link>
+            </button>
 
             <Link
               href="/cart"

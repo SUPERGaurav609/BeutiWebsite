@@ -1,8 +1,15 @@
 'use client'
 
+import { openAuthModal } from '@/components/auth/AuthModal'
+import { triggerWebsiteNotificationRefresh } from '@/components/layout/NotificationBell'
 import { customerAuthApi, resolveMediaUrl, storeApi } from '@/lib/api'
 import { useCart } from '@/lib/cart'
-import { getCustomerToken, getParsedCustomer, updateStoredCustomer } from '@/lib/customerAuth'
+import {
+  getCustomerToken,
+  getParsedCustomer,
+  subscribeCustomerAuth,
+  updateStoredCustomer,
+} from '@/lib/customerAuth'
 import {
   ArrowRight,
   Banknote,
@@ -173,8 +180,31 @@ export default function CheckoutView() {
       })
       .catch(() => {})
 
+    const unsubAuth = subscribeCustomerAuth(() => {
+      if (!active) return
+      const nextToken = getCustomerToken()
+      setCustomerToken(nextToken)
+      const nextCust = getParsedCustomer()
+      if (nextCust) applyCustomerToForm(nextCust)
+      if (nextToken) {
+        setOrderError('')
+        customerAuthApi
+          .getProfile(nextToken)
+          .then((res) => {
+            if (!active) return
+            const cust = res?.data?.customer
+            if (cust) {
+              updateStoredCustomer(cust)
+              applyCustomerToForm(cust)
+            }
+          })
+          .catch(() => {})
+      }
+    })
+
     return () => {
       active = false
+      unsubAuth()
     }
   }, [])
 
@@ -286,6 +316,7 @@ export default function CheckoutView() {
     setOrderError('')
 
     if (!customerToken) {
+      openAuthModal('Please login or register to place your order')
       setOrderError('Please sign in to your customer account to place your order.')
       return
     }
@@ -337,6 +368,7 @@ export default function CheckoutView() {
         res?.data?.order || { orderNumber: 'Confirmed', amount: totals.total }
       )
       clear()
+      triggerWebsiteNotificationRefresh()
     }
 
     try {
@@ -1153,9 +1185,15 @@ export default function CheckoutView() {
                 {!customerToken && (
                   <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
                     Please{' '}
-                    <Link href="/account" className="font-bold text-[#680912] underline">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openAuthModal('Please login or register to place your order')
+                      }
+                      className="cursor-pointer font-bold text-[#680912] underline"
+                    >
                       sign in or register
-                    </Link>{' '}
+                    </button>{' '}
                     to place your order.
                   </div>
                 )}

@@ -1,5 +1,6 @@
 'use client'
 
+import { openAuthModal } from '@/components/auth/AuthModal'
 import { customerAuthApi } from './api'
 import { getCustomerToken, getParsedCustomer, updateStoredCustomer } from './customerAuth'
 
@@ -59,10 +60,15 @@ export function normalizeWishlistItem(raw) {
 }
 
 export async function toggleWishlistProduct(product) {
+  const token = getCustomerToken()
+  if (!token) {
+    openAuthModal('Please login or register to save items to your wishlist')
+    return { wishlisted: false, requiresAuth: true, items: [] }
+  }
+
   const item = normalizeWishlistItem(product)
   if (!item) return { wishlisted: false, items: [] }
 
-  const token = getCustomerToken()
   if (token) {
     const cached = getParsedCustomer()
     const currentList = Array.isArray(cached?.wishlist) ? cached.wishlist : []

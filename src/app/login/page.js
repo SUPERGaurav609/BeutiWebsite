@@ -1,14 +1,16 @@
-import LoginSection from '@/components/auth/LoginSection'
+'use client'
 
-export const metadata = {
-  title: 'Login | Outline Belle',
-  description: 'Log in to your Outline Belle account.',
-}
+import { openAuthModal } from '@/components/auth/AuthModal'
+import { useRouter } from 'next/navigation'
+import { useEffect } from 'react'
 
 export default function LoginPage() {
-  return (
-    <main className="bg-[#fdf6ef]">
-      <LoginSection />
-    </main>
-  )
+  const router = useRouter()
+
+  useEffect(() => {
+    openAuthModal('Login or register with your mobile number')
+    router.replace('/')
+  }, [router])
+
+  return null
 }

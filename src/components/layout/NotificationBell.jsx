@@ -136,7 +136,12 @@ export default function NotificationBell() {
       const title = payload?.notification?.title || payload?.data?.title
       const body = payload?.notification?.body || payload?.data?.body
       if (title) {
-        showLiveAlert({ title, body: body || '' })
+        showLiveAlert({
+          title,
+          body: body || '',
+          imageUrl:
+            payload?.notification?.image || payload?.data?.imageUrl || '',
+        })
       }
       fetchNotifications({ announceNew: false })
     }).then((unsub) => {
@@ -350,6 +355,13 @@ export default function NotificationBell() {
       {/* Live Toast Popup */}
       {toast && (
         <div className="fixed right-4 bottom-5 z-50 w-[330px] overflow-hidden rounded-2xl border border-[#d9ad87] bg-white shadow-2xl">
+          {toast.imageUrl && (
+            <img
+              src={resolveMediaUrl(toast.imageUrl)}
+              alt={toast.title}
+              className="h-32 w-full object-cover"
+            />
+          )}
           <div className="flex items-start gap-3 p-3.5">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#7c0a16] text-white">
               <Bell className="h-4 w-4" />

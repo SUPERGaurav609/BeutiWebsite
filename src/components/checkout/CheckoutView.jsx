@@ -403,7 +403,7 @@ export default function CheckoutView() {
         amount: rzpData.amount,
         currency: rzpData.currency || 'INR',
         order_id: rzpData.orderId,
-        name: 'Outline Belle',
+        name: 'OutlineBelle',
         description: 'Luxury Beauty & Skincare Order',
         prefill: {
           name: form.fullName,
@@ -453,7 +453,7 @@ export default function CheckoutView() {
       <section className="relative w-full overflow-hidden bg-[#f8e7d6]">
         <img
           src="/images/foot.png"
-          alt="Secure Checkout - Outline Belle"
+          alt="Secure Checkout - OutlineBelle"
           className="pointer-events-none absolute inset-0 h-full w-full -scale-x-100 object-cover object-center"
         />
 
@@ -542,7 +542,7 @@ export default function CheckoutView() {
                 <strong className="text-[#4c0c12]">
                   ₹{Number(placedOrder?.amount ?? totals.total).toLocaleString('en-IN')}
                 </strong>
-                . Your luxury Outline Belle essentials will be carefully packed
+                . Your luxury OutlineBelle essentials will be carefully packed
                 and dispatched soon.
               </p>
 
@@ -578,7 +578,7 @@ export default function CheckoutView() {
                 Your Shopping Bag is Empty
               </h2>
               <p className="mt-2 text-sm text-[#5c3c3e]">
-                Add your favourite Outline Belle products to proceed with checkout.
+                Add your favourite OutlineBelle products to proceed with checkout.
               </p>
               <Link
                 href="/shop"

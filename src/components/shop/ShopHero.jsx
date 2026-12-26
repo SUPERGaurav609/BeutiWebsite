@@ -6,7 +6,7 @@ export default function ShopHero() {
       {/* Background Hero Image */}
       <img
         src="/images/banners/shop-banner.jpg"
-        alt="Luxury Beauty at Your Fingertips - Outline Belle"
+        alt="Luxury Beauty at Your Fingertips - OutlineBelle"
         className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[76%_top] sm:object-center"
       />
 
@@ -33,7 +33,7 @@ export default function ShopHero() {
           </div>
 
           <p className="mt-2.5 max-w-[215px] text-[12.5px] leading-relaxed text-white/95 sm:mx-auto sm:mt-3 sm:max-w-[260px] sm:text-[15px]">
-            Reveal Your Natural Glow with Outline Belle
+            Reveal Your Natural Glow with OutlineBelle
           </p>
 
           <div className="mt-4 sm:mt-5">

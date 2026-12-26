@@ -165,7 +165,7 @@ function CategoryCatalogContent({ categorySlug, initialQuery }) {
     staticMeta?.tagline || 'Luxury Skincare, Haircare & Beauty Essentials'
   const description =
     staticMeta?.description ||
-    'Discover our complete range of clean, dermatologically tested Outline Belle beauty formulas.'
+    'Discover our complete range of clean, dermatologically tested OutlineBelle beauty formulas.'
   const bannerImg = staticMeta?.banner || '/images/banners/shop-banner.jpg'
 
   return (

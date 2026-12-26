@@ -87,7 +87,7 @@ export default function Footer() {
             <Link href="/" className="inline-flex flex-col items-center text-center">
               <img
                 src="/images/logo.png"
-                alt="Outline Belle"
+                alt="OutlineBelle"
                 className="h-20 w-auto object-contain brightness-110 sm:h-24"
               />
               <span className="mt-2 font-serif text-[14px] tracking-wide text-[#e8c591] sm:text-[14.5px]">
@@ -281,7 +281,7 @@ export default function Footer() {
       <div className="border-t border-[#b8895e]/35">
         <div className="mx-auto flex max-w-[1400px] flex-col items-center justify-between gap-2 px-4 py-4 text-center text-[12.5px] text-[#e6d5d2] sm:flex-row sm:px-6 sm:text-left lg:px-8">
           <p>
-            © {currentYear} Outline Belle. All rights reserved.
+            © {currentYear} OutlineBelle. All rights reserved.
           </p>
           <p className="inline-flex items-center gap-1">
             <span>Crafted with</span>

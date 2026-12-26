@@ -80,7 +80,7 @@ export default function Header() {
             <Link href="/" className="flex shrink-0 items-center py-1">
               <img
                 src="/images/logo.png"
-                alt="Outline Belle"
+                alt="OutlineBelle"
                 className="h-14 w-auto object-contain sm:h-16"
               />
             </Link>
@@ -287,7 +287,7 @@ export default function Header() {
             <div className="flex items-center justify-between border-b border-[#eadfd5] pb-3">
               <img
                 src="/images/logo.png"
-                alt="Outline Belle"
+                alt="OutlineBelle"
                 className="h-12 w-auto object-contain"
               />
               <button

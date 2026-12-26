@@ -43,7 +43,7 @@ export default function WhyOutlineBelle() {
       <div className="relative w-full overflow-hidden bg-[#4a040c]">
         <img
           src="/images/brand.png"
-          alt="Why Choose Outline Belle"
+          alt="Why Choose OutlineBelle"
           className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right"
         />
 
@@ -59,7 +59,7 @@ export default function WhyOutlineBelle() {
               className="text-[38px] leading-tight text-[#f6d5a3] drop-shadow-[0_2px_10px_rgba(0,0,0,0.35)] sm:text-[46px] lg:text-[50px]"
               style={{ fontFamily: '"Great Vibes", "Playfair Display", serif' }}
             >
-              Why Choose Outline Belle?
+              Why Choose OutlineBelle?
             </h2>
             <p className="mt-1 font-serif text-[17px] font-semibold text-white sm:text-[20px]">
               Because You Deserve the Best

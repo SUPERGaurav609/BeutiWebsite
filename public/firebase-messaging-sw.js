@@ -17,7 +17,7 @@ if (firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.appId) {
   const messaging = firebase.messaging()
 
   messaging.onBackgroundMessage((payload) => {
-    const title = payload?.notification?.title || payload?.data?.title || 'Outline Belle'
+    const title = payload?.notification?.title || payload?.data?.title || 'OutlineBelle'
     const body = payload?.notification?.body || payload?.data?.body || ''
     const image = payload?.notification?.image || payload?.data?.imageUrl || undefined
 

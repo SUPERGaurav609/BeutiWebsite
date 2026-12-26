@@ -4,7 +4,7 @@ export default function ContactHero() {
       {/* Flipped foot.png so floral cluster sits on the left and petals on the right */}
       <img
         src="/images/foot.png"
-        alt="Contact Us - Outline Belle"
+        alt="Contact Us - OutlineBelle"
         className="pointer-events-none absolute inset-0 h-full w-full -scale-x-100 object-cover object-center"
       />
 

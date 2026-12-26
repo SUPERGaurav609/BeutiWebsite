@@ -23,7 +23,7 @@ export default function PolicyPageLayout({
       <section className="relative w-full overflow-hidden bg-[#f8e7d6]">
         <img
           src="/images/foot.png"
-          alt={`${title} - Outline Belle`}
+          alt={`${title} - OutlineBelle`}
           className="pointer-events-none absolute inset-0 h-full w-full -scale-x-100 object-cover object-center"
         />
 

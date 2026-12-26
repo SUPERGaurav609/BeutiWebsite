@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react'
 
 const FALLBACK_OFFERS = [
   {
-    title: 'Explore Outline Belle Luxury Skincare & Clean Beauty',
+    title: 'Explore OutlineBelle Luxury Skincare & Clean Beauty',
     discount: '100% Authentic',
   },
 ]

@@ -46,8 +46,8 @@ export function normalizeStoreProduct(raw) {
   return {
     id: String(raw._id || raw.id || raw.sku),
     sku: raw.sku || '',
-    name: raw.name || 'Outline Belle Product',
-    brand: raw.brand || 'Outline Belle',
+    name: raw.name || 'OutlineBelle Product',
+    brand: raw.brand || 'OutlineBelle',
     categorySlug,
     categoryName,
     subCategory: raw.subCategoryName || raw.skinType || 'Skincare',

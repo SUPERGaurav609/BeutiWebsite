@@ -6,7 +6,7 @@ export default function AboutHero() {
       {/* Background Banner Image */}
       <img
         src="/images/about_banner.png"
-        alt="Welcome to Outline Belle - Where Beauty Meets Elegance"
+        alt="Welcome to OutlineBelle - Where Beauty Meets Elegance"
         className="pointer-events-none absolute inset-0 h-full w-full object-cover object-left"
       />
 
@@ -28,7 +28,7 @@ export default function AboutHero() {
             className="-mt-1 text-[46px] leading-[0.95] text-[#5e0710] sm:text-[56px] lg:text-[62px]"
             style={{ fontFamily: '"Great Vibes", "Playfair Display", serif' }}
           >
-            Outline Belle
+            OutlineBelle
           </h1>
 
           {/* Subheading */}
@@ -45,7 +45,7 @@ export default function AboutHero() {
 
           {/* Left-Aligned Clean Paragraph */}
           <p className="mx-auto mt-3 max-w-[385px] text-left text-[13px] leading-relaxed text-[#431d1f] sm:text-[14px]">
-            At Outline Belle, we believe that true beauty is a reflection of confidence. Our
+            At OutlineBelle, we believe that true beauty is a reflection of confidence. Our
             premium beauty and skincare products are crafted with love, care, and the finest
             ingredients to bring out your natural glow.
           </p>

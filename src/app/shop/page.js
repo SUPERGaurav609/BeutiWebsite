@@ -6,8 +6,8 @@ import ShopPromoBanner from '@/components/shop/ShopPromoBanner'
 import ShopTrustBar from '@/components/shop/ShopTrustBar'
 
 export const metadata = {
-  title: 'Shop | Outline Belle',
-  description: 'Explore luxury skincare, haircare, and beauty essentials by Outline Belle.',
+  title: 'Shop | OutlineBelle',
+  description: 'Explore luxury skincare, haircare, and beauty essentials by OutlineBelle.',
 }
 
 export default function ShopPage() {

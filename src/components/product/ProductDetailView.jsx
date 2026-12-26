@@ -545,7 +545,7 @@ export default function ProductDetailView({ product, relatedProducts }) {
                       Brand
                     </p>
                     <p className="mt-1 font-serif text-[16px] font-bold text-[#4c0c12]">
-                      {product.brand || 'Outline Belle'}
+                      {product.brand || 'OutlineBelle'}
                     </p>
                   </div>
                   <div className="rounded-2xl border border-[#ebd4be] bg-[#fdf6ef] p-4">

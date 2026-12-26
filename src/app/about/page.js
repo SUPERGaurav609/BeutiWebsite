@@ -6,9 +6,9 @@ import TestimonialsCtaSection from '@/components/about/TestimonialsCtaSection'
 import WhyOutlineBelle from '@/components/about/WhyOutlineBelle'
 
 export const metadata = {
-  title: 'About Us | Outline Belle',
+  title: 'About Us | OutlineBelle',
   description:
-    'Discover the story behind Outline Belle — clean, luxury skincare and beauty essentials crafted with care.',
+    'Discover the story behind OutlineBelle — clean, luxury skincare and beauty essentials crafted with care.',
 }
 
 export default function AboutPage() {

@@ -4,8 +4,8 @@ import Header from '@/components/layout/Header'
 import './globals.css'
 
 export const metadata = {
-  title: 'Outline Belle | Luxury Skincare & Beauty',
-  description: 'Clean, dermatologically tested skincare essentials by Outline Belle.',
+  title: 'OutlineBelle | Luxury Skincare & Beauty',
+  description: 'Clean, dermatologically tested skincare essentials by OutlineBelle.',
   icons: {
     icon: '/images/logo.png',
     shortcut: '/images/logo.png',

@@ -98,7 +98,7 @@ export default function TrustStrip() {
                   Beauty, Redefined
                 </h3>
                 <p className="mt-1 text-[13px] font-medium text-[#5e2226]">
-                  With Outline Belle
+                  With OutlineBelle
                 </p>
               </div>
             </div>

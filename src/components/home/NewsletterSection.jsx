@@ -19,7 +19,7 @@ export default function NewsletterSection() {
       {/* Background Silk & Face Outline Artwork */}
       <img
         src="/images/banners/newsletter-bg.jpg"
-        alt="Outline Belle Newsletter"
+        alt="OutlineBelle Newsletter"
         className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
       />
       {/* Subtle readability gradient over center-left */}
@@ -67,7 +67,7 @@ export default function NewsletterSection() {
 
             {subscribed && (
               <p className="mt-2.5 text-[12.5px] font-medium text-[#f8ddb0]">
-                Thank you for subscribing to Outline Belle!
+                Thank you for subscribing to OutlineBelle!
               </p>
             )}
           </div>

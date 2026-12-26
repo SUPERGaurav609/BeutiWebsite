@@ -7,7 +7,7 @@ export default function OurTeamSection() {
       {/* Background Image with Team Polaroid Visuals */}
       <img
         src="/images/medical.png"
-        alt="Our Team - Outline Belle Beauty Experts"
+        alt="Our Team - OutlineBelle Beauty Experts"
         className="pointer-events-none absolute inset-0 h-full w-full object-cover object-left"
       />
 

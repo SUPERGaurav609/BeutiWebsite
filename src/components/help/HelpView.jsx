@@ -61,7 +61,7 @@ const FAQS = [
   {
     topic: 'payments',
     q: 'How do I apply the BELLE10 first-order discount?',
-    a: 'Add your favorite Outline Belle products to your bag, go to Cart or Checkout, enter code BELLE10 in the Promo Code box, and click Apply to get an instant 10% OFF.',
+    a: 'Add your favorite OutlineBelle products to your bag, go to Cart or Checkout, enter code BELLE10 in the Promo Code box, and click Apply to get an instant 10% OFF.',
   },
   {
     topic: 'payments',
@@ -70,8 +70,8 @@ const FAQS = [
   },
   {
     topic: 'products',
-    q: 'Are Outline Belle products safe for sensitive skin?',
-    a: 'Every Outline Belle formula is dermatologically tested, paraben-free, sulfate-free, and 100% cruelty-free, crafted to nourish even delicate and sensitive skin types.',
+    q: 'Are OutlineBelle products safe for sensitive skin?',
+    a: 'Every OutlineBelle formula is dermatologically tested, paraben-free, sulfate-free, and 100% cruelty-free, crafted to nourish even delicate and sensitive skin types.',
   },
 ]
 
@@ -98,7 +98,7 @@ export default function HelpView() {
       <section className="relative w-full overflow-hidden bg-[#f8e7d6]">
         <img
           src="/images/foot.png"
-          alt="Help Center - Outline Belle"
+          alt="Help Center - OutlineBelle"
           className="pointer-events-none absolute inset-0 h-full w-full -scale-x-100 object-cover object-center"
         />
 

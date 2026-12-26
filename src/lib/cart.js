@@ -100,7 +100,7 @@ export function normalizeCartProduct(product) {
   return {
     id,
     productId: id,
-    name: product.name || 'Outline Belle Product',
+    name: product.name || 'OutlineBelle Product',
     category,
     size,
     price,

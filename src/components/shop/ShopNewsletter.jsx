@@ -73,7 +73,7 @@ export default function ShopNewsletter() {
 
         {subscribed && (
           <p className="mt-2.5 text-[12.5px] font-semibold text-[#f8ddb0]">
-            Thank you for subscribing to Outline Belle!
+            Thank you for subscribing to OutlineBelle!
           </p>
         )}
       </div>

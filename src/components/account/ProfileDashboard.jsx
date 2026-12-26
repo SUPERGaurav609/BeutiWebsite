@@ -66,7 +66,7 @@ function normalizeOrder(raw, fallbackUser) {
   const items = Array.isArray(raw.items) && raw.items.length > 0
     ? raw.items.map((item, idx) => ({
         id: item.productId || item.id || `item-${idx}`,
-        name: item.name || 'Outline Belle Product',
+        name: item.name || 'OutlineBelle Product',
         size: item.size || 'Standard',
         qty: item.qty || 1,
         price: Number(item.price || 0),
@@ -411,7 +411,7 @@ export default function ProfileDashboard({ user, onUpdateUser, onLogout }) {
       <section className="relative w-full overflow-hidden bg-[#f8e7d6]">
         <img
           src="/images/foot.png"
-          alt="My Account - Outline Belle"
+          alt="My Account - OutlineBelle"
           className="pointer-events-none absolute inset-0 h-full w-full -scale-x-100 object-cover object-center"
         />
 
@@ -434,7 +434,7 @@ export default function ProfileDashboard({ user, onUpdateUser, onLogout }) {
               <p className="inline-flex flex-wrap items-center justify-center gap-1.5 text-[12px] font-semibold text-[#680912] sm:text-[14px]">
                 <Award className="h-4 w-4 shrink-0 text-[#b8864b]" />
                 <span>
-                  Outline Belle {orders.length >= 3 ? 'Gold' : 'Club'} Member •{' '}
+                  OutlineBelle {orders.length >= 3 ? 'Gold' : 'Club'} Member •{' '}
                   {user.rewardPoints || 0} Reward Points
                 </span>
               </p>
@@ -1481,7 +1481,7 @@ export default function ProfileDashboard({ user, onUpdateUser, onLogout }) {
                     My Wishlist
                   </h2>
                   <p className="mt-1 text-[13px] text-[#5c3c3e]">
-                    Your favorite Outline Belle essentials saved for later.
+                    Your favorite OutlineBelle essentials saved for later.
                   </p>
 
                   {wishlist.length === 0 ? (
@@ -1577,7 +1577,7 @@ export default function ProfileDashboard({ user, onUpdateUser, onLogout }) {
                     Change Password
                   </h2>
                   <p className="mt-1 text-[13px] text-[#5c3c3e]">
-                    Update your account password to keep your Outline Belle profile secure.
+                    Update your account password to keep your OutlineBelle profile secure.
                   </p>
 
                   <form

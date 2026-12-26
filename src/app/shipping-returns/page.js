@@ -1,8 +1,8 @@
 import PolicyPageLayout from '@/components/support/PolicyPageLayout'
 
 export const metadata = {
-  title: 'Shipping & Returns | Outline Belle',
-  description: 'Learn about Outline Belle shipping timelines, free delivery, and 7-day easy returns.',
+  title: 'Shipping & Returns | OutlineBelle',
+  description: 'Learn about OutlineBelle shipping timelines, free delivery, and 7-day easy returns.',
 }
 
 const SECTIONS = [
@@ -17,7 +17,7 @@ const SECTIONS = [
   },
   {
     heading: 'Order Tracking',
-    body: 'Once your Outline Belle package is dispatched, you will receive an SMS and email with your tracking ID. You can also track shipments anytime on our Track Order page.',
+    body: 'Once your OutlineBelle package is dispatched, you will receive an SMS and email with your tracking ID. You can also track shipments anytime on our Track Order page.',
   },
   {
     heading: '7-Day Easy Returns',

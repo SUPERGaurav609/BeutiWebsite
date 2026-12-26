@@ -7,7 +7,7 @@ export default function OurStorySection() {
       {/* Background Image with Boutique Visual */}
       <img
         src="/images/about.png"
-        alt="Our Story - Outline Belle Boutique"
+        alt="Our Story - OutlineBelle Boutique"
         className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right"
       />
 
@@ -34,7 +34,7 @@ export default function OurStorySection() {
 
           {/* Story Paragraph */}
           <p className="mt-3 max-w-[430px] text-[13.5px] leading-relaxed text-[#431d1f] sm:text-[14.5px]">
-            Outline Belle was born from a simple idea — to make every woman feel beautiful,
+            OutlineBelle was born from a simple idea — to make every woman feel beautiful,
             confident, and special. With a passion for premium quality and a commitment to
             self-care, we create products that celebrate your unique beauty.
           </p>

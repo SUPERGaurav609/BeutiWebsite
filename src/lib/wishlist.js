@@ -40,7 +40,7 @@ export function normalizeWishlistItem(raw) {
   return {
     id,
     productId: id,
-    name: raw.name || 'Outline Belle Product',
+    name: raw.name || 'OutlineBelle Product',
     category:
       typeof raw.category === 'object'
         ? raw.category?.name || 'Skincare'

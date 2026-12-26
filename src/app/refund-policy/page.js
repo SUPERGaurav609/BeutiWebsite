@@ -1,8 +1,8 @@
 import PolicyPageLayout from '@/components/support/PolicyPageLayout'
 
 export const metadata = {
-  title: 'Refund Policy | Outline Belle',
-  description: 'Read the Outline Belle refund and cancellation policy.',
+  title: 'Refund Policy | OutlineBelle',
+  description: 'Read the OutlineBelle refund and cancellation policy.',
 }
 
 const SECTIONS = [

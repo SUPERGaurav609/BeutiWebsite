@@ -7,9 +7,9 @@ export function generateStaticParams() {
 }
 
 export const metadata = {
-  title: 'Product Details | Outline Belle',
+  title: 'Product Details | OutlineBelle',
   description:
-    'Explore luxury skincare, haircare, and beauty products crafted by Outline Belle.',
+    'Explore luxury skincare, haircare, and beauty products crafted by OutlineBelle.',
 }
 
 async function ProductContent({ params }) {

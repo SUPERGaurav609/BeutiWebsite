@@ -4,10 +4,10 @@ self.addEventListener('push', (event) => {
   try {
     payload = event.data ? event.data.json() : {}
   } catch {
-    payload = { title: 'Outline Belle', body: event.data?.text() || '' }
+    payload = { title: 'OutlineBelle', body: event.data?.text() || '' }
   }
 
-  const title = payload.title || 'Outline Belle'
+  const title = payload.title || 'OutlineBelle'
   const body = payload.body || ''
   const image = payload.imageUrl || undefined
 

@@ -16,7 +16,7 @@ export default function OurLocationSection() {
           {/* Left: Embedded Google Map */}
           <div className="overflow-hidden rounded-[14px] border border-[#ead9c7] bg-[#f4ece3] lg:col-span-7">
             <iframe
-              title="Outline Belle Location - Lucknow"
+              title="OutlineBelle Location - Lucknow"
               src="https://maps.google.com/maps?q=Lucknow%2C%20Uttar%20Pradesh%20226001&t=&z=13&ie=UTF8&iwloc=&output=embed"
               className="h-[200px] w-full border-0 sm:h-[220px]"
               loading="lazy"

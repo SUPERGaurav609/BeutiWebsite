@@ -6,7 +6,7 @@ const TESTIMONIALS = [
     name: 'Priya Sharma',
     city: 'Lucknow',
     initials: 'PS',
-    quote: '"Outline Belle products are amazing! My skin has never looked better."',
+    quote: '"OutlineBelle products are amazing! My skin has never looked better."',
   },
   {
     name: 'Anjali Verma',
@@ -89,7 +89,7 @@ export default function TestimonialsCtaSection() {
               Be Beautiful. Be You.
             </h3>
             <p className="mt-1 text-[13px] font-normal text-white/95 drop-shadow-[0_1px_6px_rgba(0,0,0,0.35)] sm:text-[14px]">
-              Discover the elegance of Outline Belle and embrace your natural beauty.
+              Discover the elegance of OutlineBelle and embrace your natural beauty.
             </p>
           </div>
 

@@ -165,7 +165,7 @@ export default function AuthModal() {
       setPendingToken(token)
       setPendingCustomer(customer)
       setFullName(
-        customer.name && customer.name !== 'Outline Belle Guest'
+        customer.name && customer.name !== 'OutlineBelle Guest'
           ? customer.name
           : ''
       )
@@ -257,7 +257,7 @@ export default function AuthModal() {
 
           <img
             src="/images/logo.png"
-            alt="Outline Belle"
+            alt="OutlineBelle"
             className="mx-auto h-11 w-auto object-contain brightness-0 invert"
           />
           <h2
@@ -268,7 +268,7 @@ export default function AuthModal() {
               ? 'Complete Profile'
               : step === 'otp'
                 ? 'Verify OTP'
-                : 'Welcome to Outline Belle'}
+                : 'Welcome to OutlineBelle'}
           </h2>
           <p className="mt-1 text-xs text-[#f5e3c3]">
             {step === 'phone'

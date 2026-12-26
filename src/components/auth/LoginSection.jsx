@@ -153,7 +153,7 @@ export default function LoginSection({ initialMode = 'login', onAuthSuccess }) {
       setPendingToken(token)
       setPendingCustomer(customer)
       setFullName(
-        customer.name && customer.name !== 'Outline Belle Guest'
+        customer.name && customer.name !== 'OutlineBelle Guest'
           ? customer.name
           : ''
       )
@@ -231,7 +231,7 @@ export default function LoginSection({ initialMode = 'login', onAuthSuccess }) {
     step === 'profile'
       ? 'Complete Profile'
       : initialMode === 'register'
-        ? 'Join Outline Belle'
+        ? 'Join OutlineBelle'
         : 'Welcome Back'
 
   const cardTitle =

@@ -65,7 +65,7 @@ export function buildInvoiceHtml(order) {
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Invoice ${escapeHtml(invoiceNumber)} - Outline Belle</title>
+  <title>Invoice ${escapeHtml(invoiceNumber)} - OutlineBelle</title>
   <style>
     @media print {
       body { background: #fff !important; padding: 0 !important; }
@@ -122,7 +122,7 @@ export function buildInvoiceHtml(order) {
   <div class="sheet">
     <div class="header">
       <div>
-        <h1 class="brand">Outline Belle</h1>
+        <h1 class="brand">OutlineBelle</h1>
         <div class="tagline">Luxury Skincare &amp; Clean Beauty Essentials</div>
       </div>
       <div class="inv-meta">
@@ -188,7 +188,7 @@ export function buildInvoiceHtml(order) {
     </div>
 
     <div class="footer">
-      <span>Outline Belle • 123 Beauty Street, Lucknow, UP - 226001 • hello@outlinebelle.com</span>
+      <span>OutlineBelle • 123 Beauty Street, Lucknow, UP - 226001 • hello@outlinebelle.com</span>
       <span>This is a computer-generated invoice.</span>
     </div>
   </div>

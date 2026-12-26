@@ -7,17 +7,17 @@ const HERO_SLIDES = [
   {
     id: 1,
     image: '/images/banners/hero-1.jpg',
-    alt: 'Outline Belle Banner 1',
+    alt: 'OutlineBelle Banner 1',
   },
   {
     id: 2,
     image: '/images/banners/hero-2.jpg',
-    alt: 'Outline Belle Banner 2',
+    alt: 'OutlineBelle Banner 2',
   },
   {
     id: 3,
     image: '/images/banners/hero-3.jpg',
-    alt: 'Outline Belle Banner 3',
+    alt: 'OutlineBelle Banner 3',
   },
 ]
 

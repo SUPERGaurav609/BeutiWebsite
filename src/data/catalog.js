@@ -64,7 +64,7 @@ export const CATEGORIES = [
     name: 'Collections',
     tagline: 'Curated Luxury Rituals & Gift Sets',
     description:
-      'Handpicked skincare and beauty gift combos packaged in signature Outline Belle crimson & gold keepsake boxes.',
+      'Handpicked skincare and beauty gift combos packaged in signature OutlineBelle crimson & gold keepsake boxes.',
     image: '/images/products/cat6.png',
     banner: '/images/banners/hero-3.jpg',
     subCategories: ['Skincare Rituals', 'Body Sets', 'Bridal Kits'],
@@ -521,7 +521,7 @@ export function getProductById(id) {
         author: 'Neha Singh',
         city: 'Varanasi',
         rating: 4,
-        text: 'Smooth texture, subtle floral scent, and fast delivery from Outline Belle.',
+        text: 'Smooth texture, subtle floral scent, and fast delivery from OutlineBelle.',
       },
     ],
   }
